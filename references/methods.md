@@ -1,0 +1,14 @@
+# Methods and adjudication
+Use methods only where applicable. Steelman: preserve actual requirements and distinguish strengthening an interpretation from changing the proposal. Socratic audit: ask what must be true, why, how it is known, what would disconfirm it. Premortem: assume failure in a specified future horizon, work backward through plausible causal chains, identify leading indicators and mitigations. Inversion: identify conditions that guarantee failure and test whether present. Second-order analysis: examine feedback, adaptation, downstream costs and externalities. Evidence audit: check direct support, date, independence, applicability, scope, measurement and missing denominators. Counterexample: specify a concrete input/context that violates an asserted universal claim; do not overgeneralize to conditional claims.
+
+## Hypothesis matrix
+For plausible H1..Hn, compare each evidence item as expected, inconsistent, neutral, unknown or not applicable. Give rationale and diagnostic relevance; dependent observations are not separate votes. Include credible null when applicable and prior/base-rate information if supported. Do not mechanically count contradictions as probabilities. Test how removing unreliable pivotal evidence changes the ranking. An absence is diagnostic only if the observation should have been detectable.
+
+## Severity and confidence
+Severity: critical = violates a hard constraint or makes objective infeasible, or creates severe unacceptable consequences under stated conditions; high = materially changes decision or requires major mitigation; medium = meaningful but manageable; low = localized/nonblocking; informational = preference/clarification. Severity describes conditional impact, not likelihood. Confidence: high = direct, reliable, applicable evidence or valid proof; medium = credible but incomplete support; low = weak or speculative evidence; unknown = not assessable. Explain both. Never invent probabilities. If likelihood matters, state qualitative scenario and basis separately. No critical/high finding becomes a confirmed defect solely due to severity.
+
+## Objection dispositions
+Accepted (verified or logically established); conditional (valid if explicit assumption holds); unresolved (insufficient evidence); rejected (invalid, irrelevant, disproven or out of scope); duplicate (link original). Keep reasoning and evidence for rejection. Suggested mitigation is not proof the defect is fixed. A failed verification remains unresolved. Distinguish observed defects from risks and preferences.
+
+## Argument graph
+Nodes: claims, assumptions, evidence, objections, rebuttals, mitigations, hypotheses. Edges: supports, contradicts, depends_on, challenges, answers, mitigates. Assign stable IDs; every edge must resolve to existing nodes. Propagate failed load-bearing assumptions to dependent conclusions and rerun arbitration. Graph topology is a navigation aid, not a truth algorithm.

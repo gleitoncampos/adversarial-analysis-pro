@@ -1,0 +1,2 @@
+# Light
+One critique/rebuttal pass; 1–2 relevant lenses; normally native, no mandatory external research. Identify the strongest interpretation, pivotal assumptions, up to five material objections (not a quota), strongest alternative and concise verdict. Use direct evidence from the target. If a current factual claim is material, verify through authorized tools or qualify. State critical gaps and suggest deeper mode, never silently switch. No graph required.

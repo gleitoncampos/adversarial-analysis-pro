@@ -57,7 +57,7 @@ scope before starting additional rounds.
   useful scoped findings. Record the missing prerequisite.
 
 Status describes execution. Verdict describes the evidence. When a
-confirmed hard constraint is already violated, preserve the adverse
+confirmed hard constraint is already violated, preserve the contradicted-or-infeasible
 verdict even if the remaining scope must end early. Record the violation
 and unverified scope separately. A terminal state has no outgoing
 transitions in the same trace.

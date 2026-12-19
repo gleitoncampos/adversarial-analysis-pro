@@ -11,7 +11,6 @@ NEXT_PHASE = {
     "gate": "contest",
 }
 STOP_STATUSES = {"complete", "partial", "blocked"}
-ADVERSE_VERDICTS = {"contradicted_or_infeasible", "materially_compromised"}
 
 
 @dataclass(frozen=True)
@@ -31,7 +30,7 @@ def check_trace(phases, profile, outcome, *, authorized_rounds=None, previous_ro
     if outcome.status != "complete" and not (outcome.reason or "").strip():
         raise ValueError("Partial or blocked status requires a reason")
     if outcome.confirmed_hard_violation and (
-        outcome.status == "blocked" or outcome.verdict not in ADVERSE_VERDICTS
+        outcome.status == "blocked" or outcome.verdict != "contradicted_or_infeasible"
     ):
         raise ValueError("A confirmed hard violation requires a recorded adverse verdict")
     limit = ROUND_LIMITS.get(profile)

@@ -61,6 +61,14 @@ def check_references(document):
                 require_ids([duplicate], objections, identifier)
             elif duplicate is not None:
                 raise ValueError(f"{identifier}: duplicate_of requires duplicate disposition")
+        accepted = {record["objection_id"] for record in document["arbitration"] if record["disposition"] == "accepted"}
+        hard_violations = [
+            record["id"] for record in document["objections"]
+            if record["hard_constraint_violation"] and record["id"] in accepted
+        ]
+        verdict = document["verdict"]
+        if hard_violations and (verdict is None or verdict["outcome"] != "contradicted_or_infeasible"):
+            raise ValueError("Confirmed hard constraint violation requires a contradicted_or_infeasible verdict")
         nodes = index_ids(document["graph"]["nodes"])
         for edge in document["graph"]["edges"]:
             require_ids([edge["source"], edge["target"]], nodes, "graph edge")

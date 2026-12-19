@@ -1,3 +1,4 @@
+from collections import Counter
 import json
 from pathlib import Path
 import unittest
@@ -40,7 +41,13 @@ class FakeSession:
 class EvaluationTests(unittest.TestCase):
     def test_case_corpus_covers_each_family_in_each_split(self):
         cases = json.loads((run.ROOT / "evaluation" / "cases.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(cases), 60)
         self.assertEqual(len({case["id"] for case in cases}), len(cases))
+        split_counts = Counter((case["split"], case["family"]) for case in cases)
+        self.assertEqual(len(split_counts), 12)
+        self.assertEqual(set(split_counts.values()), {5})
+        for case in cases:
+            self.assertTrue(all(anchor in case["artifact"] for anchor in case["expected"]["anchors"]))
         self.assertEqual({case["family"] for case in cases if case["split"] == "calibration"},
                          {case["family"] for case in cases if case["split"] == "evaluation"})
 

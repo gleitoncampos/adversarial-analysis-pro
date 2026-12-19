@@ -1,6 +1,7 @@
 # Headless evaluation starter
 
-The starter corpus contains twelve synthetic cases across six families.
+The corpus contains sixty synthetic cases across six families, with
+five calibration and five evaluation cases per family.
 Calibration and evaluation contain different cases. The expected fields
 are for scoring only. The runner sends the artifact and the common task,
 never the expected fields. Keep the regression pilot from #20 as a
@@ -41,8 +42,7 @@ applicable. Review confidence and coverage separately. Include
 inconclusive outputs and report execution failures separately. Compare
 latency and tokens only for rows with observed values. Fix thresholds,
 repetitions, disagreement rules and the budget protocol before
-evaluating the held-out split. The initial twelve cases do not fulfill
-the sixty-case goal or establish general superiority.
+evaluating the held-out split. The corpus includes clean cases with no planted material defect. Results on these cases alone cannot establish general superiority.
 
 To aggregate adjudications, give each review row `case_id`, `model`,
 `arm`, `repetition` and `split` from the run, plus `observed_verdict`,

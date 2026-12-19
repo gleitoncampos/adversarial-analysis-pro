@@ -5,6 +5,11 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator, ValidationError
 
+if __package__:
+    from .argument_graph import check_graph
+else:
+    from argument_graph import check_graph
+
 SCHEMA = Path(__file__).resolve().parents[1] / "schemas" / "analysis-v1.schema.json"
 
 
@@ -59,6 +64,7 @@ def check_references(document):
         nodes = index_ids(document["graph"]["nodes"])
         for edge in document["graph"]["edges"]:
             require_ids([edge["source"], edge["target"]], nodes, "graph edge")
+        check_graph(document["graph"])
 
 
 def validate(document):

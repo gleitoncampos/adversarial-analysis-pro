@@ -3,15 +3,38 @@ import argparse
 from hashlib import sha256
 from io import BytesIO
 from pathlib import Path, PurePosixPath
+import posixpath
 import re
 import subprocess
+from urllib.parse import unquote, urlsplit
 from zipfile import ZipFile
 
 SKILL = "adversarial-analysis-pro"
 RELEASE_PATHS = ("SKILL.md", "README.md", "ATTRIBUTION.md", "LICENSE", "profiles", "references", "templates", "schemas")
+LOCAL_LINK = re.compile(r"\]\(([^)\s]+)\)")
+ENTRY_REFERENCE = re.compile(r"`((?:profiles|references|templates|schemas)/[\w./-]+\.(?:json|md))`")
 REQUIRED = {"SKILL.md", "profiles/light.md", "profiles/default.md", "profiles/heavy.md",
             "references/methods.md", "references/domains.md", "references/evidence-and-runtime.md",
             "templates/ledger.json", "templates/report.md"}
+
+
+def check_runtime_references(archive, names):
+    """Check relative links and the entry point's explicit runtime file paths."""
+    for name in sorted(names):
+        if not name.endswith(".md"):
+            continue
+        content = archive.read(f"{SKILL}/{name}").decode("utf-8")
+        for link in LOCAL_LINK.findall(content):
+            target = urlsplit(link)
+            if target.scheme or target.netloc or not target.path:
+                continue
+            relative = posixpath.normpath(posixpath.join(posixpath.dirname(name), unquote(target.path)))
+            if relative not in names:
+                raise ValueError(f"{name}: Missing linked package file: {relative}")
+        if name == "SKILL.md":
+            for path in ENTRY_REFERENCE.findall(content):
+                if path not in names:
+                    raise ValueError(f"{name}: Missing referenced package file: {path}")
 
 
 def verify_package(data, expected_version=None):
@@ -41,6 +64,7 @@ def verify_package(data, expected_version=None):
         version = re.search(r"^  version: ['\"]?([\w.+-]+)['\"]?\s*$", frontmatter[1], re.MULTILINE)
         if version is None or (expected_version is not None and version[1] != expected_version):
             raise ValueError("Skill version does not match the requested release")
+        check_runtime_references(archive, names)
     return version[1]
 
 

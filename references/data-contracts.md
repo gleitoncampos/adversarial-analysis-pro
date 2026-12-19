@@ -15,18 +15,20 @@ appropriate for an unverified item, with its uncertainty explained.
 
 Execution state records how far the run got. Verdict records what the
 evidence supports inside the given scope. The example
-[partial ledger](../tests/contracts/partial-ledger.json) and
-[partial report](../tests/contracts/partial-report.json) show a partial
+[partial ledger](../templates/examples/partial-ledger.json) and
+[partial report](../templates/examples/partial-report.json) show a partial
 execution with a verified constraint violation and an adverse verdict.
 
 ## Manual and optional validation
 
 Without Python, fill in the JSON ledger by following the example, check
 every ID and reference, and deliver the findings using the Markdown report.
-Keep the ledger as its own JSON document for Default and Heavy.
+Keep the ledger as its own JSON document for Default and Heavy. In
+read-only chat, deliver it as one fenced JSON block separate from the
+narrative. Write a JSON file only when the user authorizes the output path.
 
-With Python and the optional `jsonschema` package available, run from the
-repository root:
+The optional validator is available from the source checkout. With Python
+and `jsonschema` installed, run from the checkout root:
 
 ```sh
 python3 tools/validate_analysis.py templates/ledger.json

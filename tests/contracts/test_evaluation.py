@@ -5,6 +5,7 @@ import unittest
 from unittest.mock import patch
 
 from evaluation import run
+from tools.package_skill import build_package
 
 
 class FakeSession:
@@ -26,6 +27,9 @@ class FakeSession:
         if identifier == 2:
             path = self.cwd / ".agents" / "skills" / run.SKILL_NAME / "SKILL.md"
             skills = [{"name": run.SKILL_NAME, "enabled": True, "path": str(path)}] if path.exists() else []
+            if path.exists():
+                assert (path.parent / "ATTRIBUTION.md").is_file()
+                assert not (path.parent / "tests").exists()
             return {"data": [{"errors": [], "skills": skills}]}
         if identifier == 3:
             return {"thread": {"id": "thread"}, "model": "test"}
@@ -58,19 +62,21 @@ class EvaluationTests(unittest.TestCase):
             sessions.append(instance)
             return instance
         case = dict(id="smoke", family="general", artifact="A1. A synthetic fact.")
+        revision, package = build_package(run.ROOT, "853795d")
         with patch.object(run, "CodexSession", factory):
             for arm in ("baseline", "default"):
-                result = run.run_case(case, arm, "test", run.ROOT, "rev", "fake-host", 1)
+                result = run.run_case(case, arm, "test", package, revision, "fake-host", 1)
                 self.assertEqual(result["status"], "completed")
                 self.assertEqual(result["answer"], "Answer")
                 self.assertEqual(result["token_usage"]["totalTokens"], 42)
+                self.assertEqual(result["skill_archive_sha256"] is not None, arm == "default")
         self.assertEqual([item["type"] for item in sessions[0].turn_input], ["text"])
         self.assertEqual([item["type"] for item in sessions[1].turn_input], ["text", "skill"])
 
     def test_execution_failure_is_retained_without_telemetry(self):
         case = dict(id="smoke", family="general", artifact="A1. A synthetic fact.")
         with patch.object(run, "CodexSession", side_effect=run.ExecutionError("Proxy refused")):
-            record = run.run_case(case, "baseline", "test", run.ROOT, "rev", "fake-host", 1)
+            record = run.run_case(case, "baseline", "test", None, "rev", "fake-host", 1)
         self.assertEqual(record["status"], "failed")
         self.assertEqual(record["error"], "Proxy refused")
         self.assertIsNone(record["answer"])

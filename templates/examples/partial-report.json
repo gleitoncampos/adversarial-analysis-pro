@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0.0",
+  "target": {
+    "name": "Indoor delivery plan",
+    "revision": "sample-1",
+    "decision": "Approve the specified route",
+    "scope": "Unmodified cart and published route"
+  },
+  "profile": "default",
+  "state": {
+    "status": "partial",
+    "phase": "conclude",
+    "reason": "The receiving schedule was unavailable."
+  },
+  "verdict": {
+    "outcome": "contradicted_or_infeasible",
+    "rationale": "The cart exceeds the available width on the specified route.",
+    "confidence": "high",
+    "evidence_ids": [
+      "E1"
+    ]
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "source": "Route card 2",
+      "locator": "Doorway and cart dimensions",
+      "observation": "The cart is 104 cm wide. The door is 97 cm wide. The cart cannot be disassembled for this delivery.",
+      "status": "verified"
+    }
+  ],
+  "coverage": [
+    {
+      "unit": "Doorway",
+      "status": "inspected",
+      "rationale": "Measurements are supplied.",
+      "revision": "sample-1",
+      "locator": "Route card 2",
+      "in_scope": true,
+      "criticality": "critical",
+      "dependencies": []
+    },
+    {
+      "unit": "Receiving",
+      "status": "not_inspected",
+      "rationale": "Schedule unavailable.",
+      "revision": "sample-1",
+      "locator": "Receiving schedule",
+      "in_scope": true,
+      "criticality": "normal",
+      "dependencies": []
+    }
+  ],
+  "kind": "report",
+  "findings": [
+    {
+      "id": "O1",
+      "location": "Route card 2",
+      "statement": "The specified cart cannot pass the doorway.",
+      "evidence_ids": [
+        "E1"
+      ]
+    }
+  ],
+  "limitations": [
+    "Receiving schedule unavailable."
+  ],
+  "next_steps": [
+    "Verify a wider route or a narrower cart."
+  ]
+}

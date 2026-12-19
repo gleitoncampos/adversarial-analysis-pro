@@ -22,8 +22,8 @@ artifacts. The script checks package layout, essential assets, skill
 name and version and prints a digest. Preserve the candidate and digest.
 Install this ZIP into a clean skill directory supported by the host,
 then verify discovery and run a full synthetic Default Native case.
-For the Codex headless runner, use the same commit and verify its installed
-runtime files against the candidate. Record command, host and model
+The Codex headless runner builds and installs the same candidate archive
+from the specified commit. Record command, host and model
 versions, raw outputs, referenced files and failures. Only claim support
 for the host and workflow observed. Use the same validated candidate for
 publication.

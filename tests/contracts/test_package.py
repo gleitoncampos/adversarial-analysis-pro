@@ -29,3 +29,20 @@ class PackageTests(unittest.TestCase):
             archive.writestr(f"{SKILL}/../outside.md", "synthetic")
         with self.assertRaisesRegex(ValueError, "Unexpected path"):
             verify_package(package.getvalue())
+
+
+    def test_unshipped_runtime_references_are_refused(self):
+        _, data = build_package(ROOT, BASELINE)
+        for filename, suffix, missing in (
+            ("SKILL.md", "\nRead `references/missing.md`.\n", "Missing referenced package file"),
+            ("references/methods.md", "\nSee [example](../templates/missing.json).\n", "Missing linked package file"),
+        ):
+            modified = BytesIO()
+            with ZipFile(BytesIO(data)) as original, ZipFile(modified, "w") as output:
+                for item in original.infolist():
+                    content = original.read(item.filename)
+                    if item.filename == f"{SKILL}/{filename}":
+                        content += suffix.encode("utf-8")
+                    output.writestr(item, content)
+            with self.subTest(filename=filename), self.assertRaisesRegex(ValueError, missing):
+                verify_package(modified.getvalue())

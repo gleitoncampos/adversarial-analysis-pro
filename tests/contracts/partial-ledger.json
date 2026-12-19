@@ -44,7 +44,12 @@
     {
       "unit": "Rollback",
       "status": "not_inspected",
-      "rationale": "No rollback plan supplied."
+      "rationale": "No rollback plan supplied.",
+      "revision": "fixture-1",
+      "locator": "Rollback section",
+      "in_scope": true,
+      "criticality": "normal",
+      "dependencies": []
     }
   ],
   "rounds": [

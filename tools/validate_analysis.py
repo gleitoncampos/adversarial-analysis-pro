@@ -7,8 +7,10 @@ from jsonschema import Draft202012Validator, ValidationError
 
 if __package__:
     from .argument_graph import check_graph
+    from .coverage_map import coverage_gaps
 else:
     from argument_graph import check_graph
+    from coverage_map import coverage_gaps
 
 SCHEMA = Path(__file__).resolve().parents[1] / "schemas" / "analysis-v1.schema.json"
 
@@ -31,6 +33,10 @@ def require_ids(ids, available, context):
 
 def check_references(document):
     evidence = index_ids(document["evidence"])
+    gaps = coverage_gaps(document["coverage"])
+    verdict = document["verdict"]
+    if gaps and verdict and verdict["outcome"] == "robust_within_scope":
+        raise ValueError(f"Robust verdict with incomplete in-scope coverage: {', '.join(gaps)}")
     if document["verdict"] is not None:
         require_ids(document["verdict"]["evidence_ids"], evidence, "verdict")
     collections = (

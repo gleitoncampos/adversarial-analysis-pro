@@ -1,0 +1,31 @@
+from io import BytesIO
+from pathlib import Path
+import unittest
+from zipfile import ZipFile
+
+from tools.package_skill import SKILL, build_package, verify_package
+
+ROOT = Path(__file__).resolve().parents[2]
+BASELINE = "853795d6ecf88200356c58b20e2cb73aac1f1e5f"
+
+
+class PackageTests(unittest.TestCase):
+    def test_approved_revision_build_is_reproducible(self):
+        revision, data = build_package(ROOT, BASELINE)
+        self.assertEqual(revision, BASELINE)
+        self.assertEqual(build_package(ROOT, BASELINE)[1], data)
+        self.assertEqual(verify_package(data, "0.1.0"), "0.1.0")
+        with ZipFile(BytesIO(data)) as archive:
+            self.assertNotIn(f"{SKILL}/tests/acceptance.md", archive.namelist())
+
+    def test_version_mismatch_is_refused(self):
+        _, data = build_package(ROOT, BASELINE)
+        with self.assertRaisesRegex(ValueError, "requested release"):
+            verify_package(data, "1.0.0")
+
+    def test_unsafe_path_is_refused(self):
+        package = BytesIO()
+        with ZipFile(package, "w") as archive:
+            archive.writestr(f"{SKILL}/../outside.md", "synthetic")
+        with self.assertRaisesRegex(ValueError, "Unexpected path"):
+            verify_package(package.getvalue())

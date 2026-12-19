@@ -1,16 +1,16 @@
 # Design sources (consulted 2026-12-09)
-- https://github.com/damionrashford/Adversaria — advocate/adversary/arbiter and argument dependencies (README reviewed; component skills not fully audited).
-- https://github.com/roohe/agentic-super-skills/blob/master/skills_library/the-fool/SKILL.md — method selection and steelman; mirror credits Jeffallan, original file not retrieved.
-- https://github.com/kdoble/red-team-skeptic/blob/main/SKILL.md — pivotal assumptions and skeptical lenses.
-- https://github.com/mthines/agent-skills/blob/main/skills/quality/critical/SKILL.md — focused premortem and failure lenses.
-- https://github.com/ngmeyer/skills/blob/main/skills/engineering/adversarial-review/SKILL.md — targeted artifact review.
-- https://github.com/tedski-coreweave/agent-dotfiles/blob/main/skills/adversarial-review/SKILL.md — author response and exact scope.
-- https://github.com/Axect/skills/blob/main/adversarial-review/SKILL.md — scientific review specialization.
-- https://github.com/hyfdev/skills/blob/main/skills/hyfdev-adversarial-review/SKILL.md — fresh reviewer contexts and bounded rounds.
-- https://github.com/radarist/structured-analytic-skills/blob/main/skills/analysis-of-competing-hypotheses/SKILL.md — diagnostic hypothesis matrix and sensitivity.
+- [damionrashford/Adversaria](https://github.com/damionrashford/Adversaria/blob/070fcf11b85ddaf807860e4137181b8f8052b41e/README.md) — advocate/adversary/arbiter and argument dependencies (README reviewed; component skills not fully audited). Pinned file HTTP 200 on 2026-12-19.
+- [roohe/agentic-super-skills](https://github.com/roohe/agentic-super-skills/blob/f483e54f3ad5f202a77d45f2e57f8d970b71195f/skills_library/the-fool/SKILL.md) — method selection and steelman; mirror credits Jeffallan, original file not retrieved. Pinned file HTTP 200 on 2026-12-19.
+- [kdoble/red-team-skeptic](https://github.com/kdoble/red-team-skeptic/blob/4f6324db542e42beed5d763c8165303850d3db79/SKILL.md) — pivotal assumptions and skeptical lenses. Pinned file HTTP 200 on 2026-12-19.
+- [mthines/agent-skills](https://github.com/mthines/agent-skills/blob/bd34932bbfc40548336cf229542ff39236e57c08/skills/quality/critical/SKILL.md) — focused premortem and failure lenses. Pinned file HTTP 200 on 2026-12-19.
+- [ngmeyer/skills](https://github.com/ngmeyer/skills/blob/d9ccd96cecb74f8755871bd2c8e020aae7f59024/skills/engineering/adversarial-review/SKILL.md) — targeted artifact review. Pinned file HTTP 200 on 2026-12-19.
+- [tedski-coreweave/agent-dotfiles](https://github.com/tedski-coreweave/agent-dotfiles/blob/f1dbee0501879e00aca987d5e0ecac4232827dd3/skills/adversarial-review/SKILL.md) — author response and exact scope. Pinned file HTTP 200 on 2026-12-19.
+- [Axect/skills](https://github.com/Axect/skills/blob/1ee2a6c506d5b98f053b77586794ca37ab015a16/adversarial-review/SKILL.md) — scientific review specialization. Pinned file HTTP 200 on 2026-12-19.
+- [hyfdev/skills](https://github.com/hyfdev/skills/blob/33f5b159a02921d9ef4ee4cf09ae4be4b5c9af4e/skills/hyfdev-adversarial-review/SKILL.md) — fresh reviewer contexts and bounded rounds. Pinned file HTTP 200 on 2026-12-19.
+- [radarist/structured-analytic-skills](https://github.com/radarist/structured-analytic-skills/blob/1a43e1e319bcfd6b04c096162e2b18e3bb71af06/skills/analysis-of-competing-hypotheses/SKILL.md) — diagnostic hypothesis matrix and sensitivity. Pinned file HTTP 200 on 2026-12-19.
 - https://onlinelibrary.wiley.com/doi/full/10.1002/acp.3550 — limitations of ACH; avoid mechanical probability inference.
 - https://pmc.ncbi.nlm.nih.gov/articles/PMC13061921/ — empirical warning about persuasive influence in multiagent debate, limited model/task setting.
 - https://agentskills.io/specification — portable packaging.
-- User's Deep Research Pro 4.0.0 — evidence, capabilities, cost and completion policies; private source, not redistributed.
+- User's Deep Research Pro 4.0.0 — evidence, capabilities, cost and completion policies. Private source, version supplied by the user, inaccessible for public verification and excluded from redistribution.
 
-Source inspection was selective; no third-party runtime benchmarks or license audit performed. No third-party code or verbatim skill bodies included. No claim of measured superiority. Native research/self-review only; no independent subagents; external usage cost unknown. One additional candidate (LIDR-academy adversarial review) was inaccessible and excluded. Public branch revisions not pinned; reverify before importing external implementations.
+Source inspection was selective; no third-party runtime benchmarks or license audit performed. No third-party code or verbatim skill bodies included. No claim of measured superiority. Native research/self-review only; no independent subagents; external usage cost unknown. One additional candidate (LIDR-academy adversarial review) was inaccessible and excluded. GitHub links above are historical candidates reconstructed on 2026-12-19 using public commit history at or before the original consultation date. The original audit did not record exact revisions, so these links cannot prove which file contents were consulted. HTTP status confirms locators only. Recheck source content and licensing before incorporating material.

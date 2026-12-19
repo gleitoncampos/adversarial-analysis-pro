@@ -1,0 +1,50 @@
+# Data contracts
+
+Contract version 1.0.0 is independent of the skill release. The
+[JSON Schema](../schemas/analysis-v1.schema.json) describes two documents.
+A ledger contains the working records and an execution state. A report
+contains the findings, evidence, execution state and verdict for delivery.
+The Markdown report remains available for readers.
+
+Use stable IDs within a document. Prefix claims with C, assumptions with A,
+evidence with E, hypotheses with H and objections with O. Graph nodes use
+these IDs or a G ID for additional nodes. An edge must refer to declared
+graph nodes. Evidence references resolve in the same document. Include the
+referenced evidence when exporting a report. An empty evidence list is
+appropriate for an unverified item, with its uncertainty explained.
+
+Execution state records how far the run got. Verdict records what the
+evidence supports inside the given scope. The example
+[partial ledger](../tests/contracts/partial-ledger.json) and
+[partial report](../tests/contracts/partial-report.json) show a partial
+execution with a verified constraint violation and an adverse verdict.
+
+## Manual and optional validation
+
+Without Python, fill in the JSON ledger by following the example, check
+every ID and reference, and deliver the findings using the Markdown report.
+Keep the ledger as its own JSON document for Default and Heavy.
+
+With Python and the optional `jsonschema` package available, run from the
+repository root:
+
+```sh
+python3 tools/validate_analysis.py templates/ledger.json
+python3 -m unittest discover -s tests/contracts
+```
+
+The schema checks record shape. The optional validator also checks ID
+uniqueness and reference integrity. Evidence quality and correctness of
+the reasoning require review.
+
+## Migration from the v0.1.0 template
+
+Keep old ledgers intact. Start a new copy from the v1 template and add
+`schema_version` and `kind` if constructing the document manually. Map the
+old `status` to `state.status`. Set `state.phase` and `state.reason` from
+the actual run. Assign stable IDs to records, map each confirmed link to
+its new ID and populate the arbitration and verdict from recorded
+evidence. If the old record lacks a required fact, recover it from the
+original run before claiming compatibility. The older template did not
+define the structure of its populated arrays, so migration requires
+inspection.

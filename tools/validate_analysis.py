@@ -1,0 +1,83 @@
+"""Validate an analysis document with the optional jsonschema dependency."""
+import argparse
+import json
+from pathlib import Path
+
+from jsonschema import Draft202012Validator, ValidationError
+
+SCHEMA = Path(__file__).resolve().parents[1] / "schemas" / "analysis-v1.schema.json"
+
+
+def index_ids(records, field="id"):
+    values = set()
+    for record in records:
+        identifier = record[field]
+        if identifier in values:
+            raise ValueError(f"Duplicate {field}: {identifier}")
+        values.add(identifier)
+    return values
+
+
+def require_ids(ids, available, context):
+    for identifier in ids:
+        if identifier not in available:
+            raise ValueError(f"{context}: unresolved reference {identifier}")
+
+
+def check_references(document):
+    evidence = index_ids(document["evidence"])
+    if document["verdict"] is not None:
+        require_ids(document["verdict"]["evidence_ids"], evidence, "verdict")
+    collections = (
+        ("findings",) if document["kind"] == "report"
+        else ("claims", "assumptions", "hypotheses", "objections", "arbitration")
+    )
+    for name in collections:
+        field = "objection_id" if name == "arbitration" else "id"
+        index_ids(document[name], field)
+        for record in document[name]:
+            require_ids(record["evidence_ids"], evidence, record[field])
+
+    if document["kind"] == "ledger":
+        objections = index_ids(document["objections"])
+        for record in document["arbitration"]:
+            identifier = record["objection_id"]
+            require_ids([identifier], objections, "arbitration")
+            duplicate = record["duplicate_of"]
+            if record["disposition"] == "duplicate":
+                if duplicate is None or duplicate == identifier:
+                    raise ValueError(f"{identifier}: expected a distinct duplicate_of")
+                require_ids([duplicate], objections, identifier)
+            elif duplicate is not None:
+                raise ValueError(f"{identifier}: duplicate_of requires duplicate disposition")
+        nodes = index_ids(document["graph"]["nodes"])
+        for edge in document["graph"]["edges"]:
+            require_ids([edge["source"], edge["target"]], nodes, "graph edge")
+
+
+def validate(document):
+    schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
+    if isinstance(document, dict) and document.get("kind") in {"ledger", "report"}:
+        # Select the branch to report the failing field instead of a generic oneOf error.
+        schema["$ref"] = f"#/$defs/{document['kind']}"
+        del schema["oneOf"]
+    Draft202012Validator(schema).validate(document)
+    check_references(document)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("document", type=Path)
+    args = parser.parse_args()
+    try:
+        validate(json.loads(args.document.read_text(encoding="utf-8")))
+    except ValidationError as error:
+        path = ".".join(str(part) for part in error.absolute_path) or "$"
+        parser.exit(1, f"{path}: {error.message}\n")
+    except (OSError, ValueError) as error:
+        parser.exit(1, f"{error}\n")
+    print(f"Valid: {args.document}")
+
+
+if __name__ == "__main__":
+    main()

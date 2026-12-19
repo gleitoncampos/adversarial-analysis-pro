@@ -1,1 +1,26 @@
-{"target":null,"profile":"default","runtime":null,"claims":[],"assumptions":[],"evidence":[],"hypotheses":[],"objections":[],"graph":{"nodes":[],"edges":[]},"coverage":[],"rounds":[],"usage":[],"verdict":null,"status":"pending"}
+{
+  "schema_version": "1.0.0",
+  "kind": "ledger",
+  "target": null,
+  "profile": "default",
+  "runtime": null,
+  "claims": [],
+  "assumptions": [],
+  "evidence": [],
+  "hypotheses": [],
+  "objections": [],
+  "graph": {
+    "nodes": [],
+    "edges": []
+  },
+  "coverage": [],
+  "rounds": [],
+  "usage": [],
+  "verdict": null,
+  "state": {
+    "status": "pending",
+    "phase": "scope",
+    "reason": null
+  },
+  "arbitration": []
+}

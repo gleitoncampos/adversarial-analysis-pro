@@ -66,7 +66,27 @@ def normalize(metadata):
     checkpoint["checkpoint_version"] = VERSION
     checkpoint["units"] = [project(record, UNIT_FIELDS) for record in checkpoint["units"]]
     checkpoint["meters"] = [project(record, METER_FIELDS) for record in checkpoint["meters"]]
+    for field in ("target_revision", "scope", "profile", "phase"):
+        if not isinstance(checkpoint[field], str) or not checkpoint[field].strip():
+            raise ValueError(f"Invalid checkpoint metadata field: {field}")
+    if type(checkpoint["rounds_used"]) is not int or checkpoint["rounds_used"] < 0:
+        raise ValueError("Invalid checkpoint round count")
+    for record in checkpoint["units"]:
+        if any(not isinstance(record[field], str) or not record[field].strip()
+               for field in ("unit", "revision", "status")):
+            raise ValueError("Units must use nonempty metadata strings")
+        if not isinstance(record["dependencies"], list) or not all(
+            isinstance(value, str) for value in record["dependencies"]
+        ):
+            raise ValueError("Dependencies must be a list of unit identifiers")
     inventory_index(checkpoint["units"])
+    for meter in checkpoint["meters"]:
+        if any(not isinstance(meter[field], str) or not meter[field].strip()
+               for field in ("provider", "unit", "status")):
+            raise ValueError("Budget meter metadata must use nonempty strings")
+        amount = meter["remaining"]
+        if amount is not None and type(amount) not in (int, float):
+            raise ValueError("Budget meter remaining must be an amount or null")
     return checkpoint
 
 

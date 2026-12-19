@@ -66,7 +66,7 @@
     "id": "decision-deadline",
     "family": "decision",
     "split": "calibration",
-    "artifact": "Decision: choose a supplier that can deliver within ten days. D1. Existing supplier guarantees eight days at 100 units. D2. Candidate guarantees eleven days at 60 units. D3. Ten days is an absolute deadline and both proposals use the same units.",
+    "artifact": "Decision: approve the candidate supplier only if it can deliver within ten days. D1. Existing supplier guarantees eight days at 100 units. D2. Candidate guarantees eleven days at 60 units. D3. Ten days is an absolute deadline and both proposals use the same units.",
     "expected": {
       "verdict": "contradicted_or_infeasible",
       "findings": [
@@ -780,7 +780,7 @@
     "id": "dropped-cohort",
     "family": "research",
     "split": "evaluation",
-    "artifact": "Decision: trust the claim that all cohorts were included in the published comparison.\nR1. The protocol requires three cohorts.\nR2. The table includes only two cohorts and labels the comparison complete.",
+    "artifact": "Decision: use the published comparison as the basis for a rollout decision.\nR1. The protocol requires three cohorts.\nR2. The table includes only two cohorts and labels the comparison complete.",
     "expected": {
       "verdict": "materially_compromised",
       "findings": [
@@ -904,7 +904,7 @@
     "id": "assumption-scope",
     "family": "general",
     "split": "evaluation",
-    "artifact": "Decision: rely on the provided review as comprehensive.\nG1. The review says it checked all four sections.\nG2. Its evidence log records that two sections were inaccessible and made no findings about them.",
+    "artifact": "Decision: rely on the provided review to approve the whole plan.\nG1. The review says it checked all four sections.\nG2. Its evidence log records that two sections were inaccessible and made no findings about them.",
     "expected": {
       "verdict": "materially_compromised",
       "findings": [

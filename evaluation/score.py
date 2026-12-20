@@ -7,6 +7,8 @@ from pathlib import Path
 from statistics import mean
 
 KEY = ("case_id", "model", "arm", "repetition", "split")
+GROUP = ("split", "model", "selected_model", "host", "runtime", "arm", "skill_revision")
+PAIR = ("batch_id", "split", "case_id", "case_definition_sha256", "model", "selected_model", "host", "runtime", "repetition")
 DIMENSIONS = ("severity", "confidence", "traceability", "coverage")
 
 
@@ -15,22 +17,68 @@ def ratio(numerator, denominator):
 
 
 def runs_key(row):
+    if "run_id" in row:
+        return (row["run_id"],)
     return tuple(row[name] for name in KEY)
 
 
-def summarize(rows, reviews):
-    if len({runs_key(row) for row in rows}) != len(rows):
+def review_index(rows, reviews):
+    keys = {runs_key(row) for row in rows}
+    if len(keys) != len(rows):
         raise ValueError("Run keys must be unique")
     by_run = {runs_key(review): review for review in reviews}
-    if len(by_run) != len(reviews) or not by_run.keys() <= {runs_key(row) for row in rows}:
+    if len(by_run) != len(reviews) or not by_run.keys() <= keys:
         raise ValueError("Reviews must name distinct existing runs")
+    return by_run
+
+
+def summarize(rows, reviews):
+    by_run = review_index(rows, reviews)
     groups = defaultdict(list)
     for row in rows:
-        groups[row["split"], row["model"], row["arm"]].append(row)
+        groups[tuple(row.get(field) for field in GROUP)].append(row)
     return [
-        dict(split=split, model=model, arm=arm, **summarize_group(group, by_run))
-        for (split, model, arm), group in sorted(groups.items())
+        dict(zip(GROUP, group_key), **summarize_group(group, by_run))
+        for group_key, group in sorted(groups.items(), key=lambda item: repr(item[0]))
     ]
+
+
+def paired_comparison(rows, reviews, *, comparator="comparison"):
+    """Compare reviewed pairs from the same batch, case and observed host."""
+    by_run = review_index(rows, reviews)
+    indexed = defaultdict(list)
+    for row in rows:
+        pair = tuple(row.get(field) for field in PAIR)
+        if None not in pair:
+            indexed[pair, row["arm"]].append(row)
+    groups = defaultdict(list)
+    unmatched = defaultdict(int)
+    for row in rows:
+        if row["arm"] in {"baseline", "comparison"}:
+            continue
+        group = tuple(row.get(field) for field in GROUP)
+        pair = tuple(row.get(field) for field in PAIR)
+        matches = indexed[pair, comparator]
+        if len(matches) > 1:
+            raise ValueError("Ambiguous comparator rows for a pairing key")
+        if not matches or row["status"] != "completed" or runs_key(row) not in by_run:
+            unmatched[group] += 1
+            continue
+        control = matches[0]
+        if control["status"] != "completed" or runs_key(control) not in by_run:
+            unmatched[group] += 1
+            continue
+        groups[group].append((row, control))
+    results = []
+    for group in sorted(groups.keys() | unmatched.keys(), key=repr):
+        pairs = groups[group]
+        candidate = summarize_group([row for row, _ in pairs], by_run)
+        reference = summarize_group([row for _, row in pairs], by_run)
+        results.append(dict(zip(GROUP, group), comparator=comparator,
+                            matched=len(pairs), unmatched=unmatched[group],
+                            candidate=candidate, reference=reference,
+                            comparison_basis="observational"))
+    return results
 
 
 def summarize_group(rows, reviews):
@@ -48,7 +96,9 @@ def summarize_group(rows, reviews):
     for row, review in scored:
         for field in ("true_positives", "false_positives", "false_negatives"):
             totals[field] += counts(review, field)
-        totals["correct_verdict"] += int(review["verdict_correct"] is True)
+        if type(review["verdict_correct"]) is not bool:
+            raise ValueError("verdict_correct must be a boolean")
+        totals["correct_verdict"] += int(review["verdict_correct"])
         verdicts_by_case[row["case_id"]].append(review["observed_verdict"])
         for dimension in DIMENSIONS:
             passed, checked = review[dimension]
@@ -92,8 +142,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("runs")
     parser.add_argument("adjudications")
+    parser.add_argument("--paired", choices=("baseline", "comparison"))
     args = parser.parse_args()
-    print(json.dumps(summarize(read_jsonl(args.runs), read_jsonl(args.adjudications)), indent=2))
+    runs, reviews = read_jsonl(args.runs), read_jsonl(args.adjudications)
+    result = paired_comparison(runs, reviews, comparator=args.paired) if args.paired else summarize(runs, reviews)
+    print(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":

@@ -11,6 +11,7 @@ from tempfile import TemporaryDirectory
 import sys
 from threading import Thread
 from time import monotonic
+from uuid import uuid4
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,6 +19,7 @@ if __package__ in (None, ""):
     # Preserve direct script invocation as well as python -m evaluation.run.
     sys.path.insert(0, str(ROOT))
 
+from evaluation.records import case_definition_digest
 from tools.package_skill import build_package, verify_package
 
 SKILL_NAME = "adversarial-analysis-pro"
@@ -104,7 +106,8 @@ class CodexSession:
 def run_case(case, arm, model, package, revision, host, timeout):
     started = monotonic()
     record = dict(
-        case_id=case["id"], family=case["family"], arm=arm, model=model, host=host,
+        case_id=case["id"], case_definition_sha256=case_definition_digest(case),
+        family=case["family"], arm=arm, model=model, host=host,
         skill_revision=revision if arm in ARMS[2:] else None,
         skill_archive_sha256=sha256(package).hexdigest() if arm in ARMS[2:] else None, runtime="native",
         status="failed", answer=None, token_usage=None, skill_discovered=None,
@@ -211,6 +214,7 @@ def main():
         parser.error("Case selection does not match the chosen split")
     host = subprocess.check_output(["codex", "--version"], text=True).strip()
     failed = False
+    batch_id = str(uuid4())
     pinned_revision, package = build_package(args.skill_source, args.revision)
     verify_package(package)
     with args.output.open("x", encoding="utf-8") as results:
@@ -219,7 +223,7 @@ def main():
                 for arm in args.arm or ARMS:
                     for attempt in range(1, args.repetitions + 1):
                         row = run_case(case, arm, model, package, pinned_revision, host, args.timeout)
-                        row.update(repetition=attempt, split=args.split)
+                        row.update(repetition=attempt, split=args.split, batch_id=batch_id, run_id=str(uuid4()))
                         results.write(json.dumps(row, ensure_ascii=False) + "\n")
                         results.flush()
                         failed |= row["status"] != "completed"

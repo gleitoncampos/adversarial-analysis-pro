@@ -53,3 +53,34 @@ denominator reports null. Run `python3 evaluation/score.py runs.jsonl
 adjudications.jsonl`. Tokens remain separate from any measured costs
 added with a provider and unit. The scorer uses actual observed token
 rows for its efficiency metric and keeps failed or unscored rows visible.
+
+## Blinded adjudication and matched summaries
+
+Generate a review packet and a separate mapping in approved private storage:
+
+```sh
+python3 -m evaluation.adjudicate prepare runs.jsonl evaluation/cases.json packet.jsonl key.jsonl
+```
+
+Give graders only the packet. Order is shuffled. The packet excludes arm,
+host, model, timing and usage metadata. A candidate can still disclose
+its method in the answer, which limits blinding. Complete one
+adjudication per `review_id` using the scoring fields above. If multiple
+graders disagree, record the adjudicated result once. Keep failed turns
+out of the grading packet and visible in run counts. A new runner
+records a digest of each exact case and answer key to detect changes
+before grading.
+
+Map reviews back to the run records and request matched summaries:
+
+```sh
+python3 -m evaluation.adjudicate unblind blinded-reviews.jsonl key.jsonl reviews.jsonl
+python3 evaluation/score.py runs.jsonl reviews.jsonl --paired comparison
+```
+
+Each pair must share batch, split, case definition, requested and
+selected model, host, runtime and repetition. Skill revisions are
+reported separately. A candidate without a completed and adjudicated
+comparator remains unmatched. Legacy runs without pairing metadata
+are retained in summary counts. Matched summaries are observational.
+Host-enforced token or cost ceilings have to be verified independently.

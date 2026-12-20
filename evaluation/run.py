@@ -2,6 +2,7 @@
 import argparse
 from hashlib import sha256
 from io import BytesIO
+from itertools import product
 import json
 import os
 from pathlib import Path
@@ -20,6 +21,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(ROOT))
 
 from evaluation.records import case_definition_digest
+from evaluation.resume import read_previous_attempts
 from evaluation.run_plan import plan_workload, select_cases
 from tools.package_skill import build_package, verify_package
 
@@ -217,7 +219,12 @@ def main():
     parser.add_argument("--plan-only", action="store_true", help="Print the workload without launching Codex")
     parser.add_argument("--max-attempts", type=int, help="Reject plans with more attempts than this cap")
     parser.add_argument("--stop-on-failure", action="store_true", help="Stop after retaining the first failure")
+    parser.add_argument("--resume-from", type=Path, help="Copy verified prior rows and run only the remaining attempts")
     args = parser.parse_args()
+    if args.plan_only and args.resume_from is not None:
+        parser.error("--resume-from applies only to benchmark execution")
+    if args.resume_from and args.output and args.resume_from.resolve() == args.output.resolve():
+        parser.error("Use a new output file for the resumed batch")
     if not args.plan_only and args.output is None:
         parser.error("--output is required for an evaluation")
     arms = args.arm or ARMS
@@ -237,24 +244,33 @@ def main():
         print(json.dumps(dict(plan_id=plan_id, **plan), indent=2))
         return
     host = codex_version()
-    failed = False
-    batch_id = str(uuid4())
-    ordinal = 0
+    by_case = {case["id"]: case for case in cases}
+    schedule = [
+        dict(case_id=identifier, model=model, arm=arm, repetition=repetition, split=args.split)
+        for identifier, model, arm, repetition in product(by_case, args.model, arms, range(1, args.repetitions + 1))
+    ]
+    previous, batch_id = [], str(uuid4())
+    if args.resume_from is not None:
+        try:
+            previous, batch_id = read_previous_attempts(args.resume_from, schedule, plan_id=plan_id, host=host)
+        except (OSError, ValueError) as error:
+            parser.error(str(error))
+    failed = any(row["status"] == "failed" for row in previous)
     with args.output.open("x", encoding="utf-8") as results:
-        for case in cases:
-            for model in args.model:
-                for arm in arms:
-                    for attempt in range(1, args.repetitions + 1):
-                        ordinal += 1
-                        row = run_case(case, arm, model, package, pinned_revision, host, args.timeout)
-                        row.update(repetition=attempt, split=args.split, batch_id=batch_id, run_id=str(uuid4()),
-                                   plan_id=plan_id, ordinal=ordinal, planned_attempts=plan["planned_attempts"])
-                        results.write(json.dumps(row, ensure_ascii=False) + "\n")
-                        results.flush()
-                        if row["status"] != "completed":
-                            failed = True
-                            if args.stop_on_failure:
-                                raise SystemExit(1)
+        for row in previous:
+            results.write(json.dumps(row, ensure_ascii=False) + "\n")
+        results.flush()
+        for ordinal, attempt in enumerate(schedule[len(previous):], start=len(previous) + 1):
+            row = run_case(by_case[attempt["case_id"]], attempt["arm"], attempt["model"], package,
+                           pinned_revision, host, args.timeout)
+            row.update(attempt, host=host, batch_id=batch_id, run_id=str(uuid4()), plan_id=plan_id, ordinal=ordinal,
+                       planned_attempts=plan["planned_attempts"])
+            results.write(json.dumps(row, ensure_ascii=False) + "\n")
+            results.flush()
+            if row["status"] != "completed":
+                failed = True
+                if args.stop_on_failure:
+                    raise SystemExit(1)
     raise SystemExit(1 if failed else 0)
 
 

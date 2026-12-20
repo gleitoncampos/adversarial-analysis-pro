@@ -125,3 +125,11 @@ no estimate of underlying provider calls, tokens or cost. Choose
 remainder. Each result records the plan identity, ordinal and total
 planned attempts. Set `source_group` for related cases and keep every
 variant within one split.
+
+To resume an interrupted batch, reuse the same plan arguments and host,
+pass `--resume-from previous.jsonl`, and choose a new `--output`. The
+runner validates the recorded prefix, retains its batch and run IDs, and
+submits only unrecorded attempts. Previous failures remain in the output
+and still cause a nonzero final exit. Use a new batch for a deliberate
+retest of those failures. A truncated or incompatible input is refused
+before launching a model.

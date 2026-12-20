@@ -105,3 +105,23 @@ dependencies and add `--invoke-model MODEL` with an authorized model.
 This makes one model turn using a fixed synthetic case and validates the
 expected outcome and its evidence references. Discovery-only success
 and failure to invoke remain distinct from passing the live check.
+
+## Workload preflight
+
+Preview the full workload before running it:
+
+```sh
+python3 evaluation/run.py --revision COMMIT --model MODEL --split calibration \
+  --arm baseline --arm default --max-attempts 60 --plan-only
+```
+
+Preflight returns the exact case digests, archive digest, arm/model
+selection, repetitions and attempt count without starting Codex. Reuse
+the same arguments with `--output` instead of `--plan-only` to execute
+that plan. The optional `--max-attempts` refuses an over-limit workload
+before any model launch. It counts submitted benchmark attempts, with
+no estimate of underlying provider calls, tokens or cost. Choose
+`--stop-on-failure` to retain the first failed attempt and skip the
+remainder. Each result records the plan identity, ordinal and total
+planned attempts. Set `source_group` for related cases and keep every
+variant within one split.

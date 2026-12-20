@@ -198,6 +198,10 @@ def run_case(case, arm, model, package, revision, host, timeout):
     return record
 
 
+def codex_version():
+    return subprocess.check_output(["codex", "--version"], text=True).strip()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", required=True, action="append")
@@ -232,7 +236,7 @@ def main():
     if args.plan_only:
         print(json.dumps(dict(plan_id=plan_id, **plan), indent=2))
         return
-    host = subprocess.check_output(["codex", "--version"], text=True).strip()
+    host = codex_version()
     failed = False
     batch_id = str(uuid4())
     ordinal = 0

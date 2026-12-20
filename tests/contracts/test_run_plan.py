@@ -38,7 +38,8 @@ class RunPlanTests(unittest.TestCase):
             args = ["run.py", "--revision", "853795d", "--split", "calibration", "--model", "fixture",
                     "--case", "capacity-clean", "--arm", "baseline", "--arm", "default",
                     "--stop-on-failure", "--output", str(output)]
-            with patch("sys.argv", args), patch.object(run, "run_case", return_value={"status": "failed"}) as execute:
+            with patch("sys.argv", args), patch.object(run, "codex_version", return_value="fixture"), \
+                 patch.object(run, "run_case", return_value={"status": "failed"}) as execute:
                 with self.assertRaises(SystemExit) as failure:
                     run.main()
             self.assertEqual(failure.exception.code, 1)

@@ -33,5 +33,6 @@ class ArbitrationTests(unittest.TestCase):
             hard_constraint_violation=False,
         )
         self.ledger["arbitration"][0].update(disposition="rejected", rationale="The objection ignores the tenant component of the key.")
+        self.ledger["state"].update(status="running", phase="arbitrate")
         self.ledger["verdict"] = None
         validate(self.ledger)

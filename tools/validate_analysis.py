@@ -7,9 +7,11 @@ from jsonschema import Draft202012Validator, ValidationError
 
 if __package__:
     from .argument_graph import check_graph
+    from .check_workflow import ROUND_LIMITS, STOP_STATUSES
     from .coverage_map import coverage_gaps
 else:
     from argument_graph import check_graph
+    from check_workflow import ROUND_LIMITS, STOP_STATUSES
     from coverage_map import coverage_gaps
 
 SCHEMA = Path(__file__).resolve().parents[1] / "schemas" / "analysis-v1.schema.json"
@@ -50,16 +52,23 @@ def check_references(document):
             require_ids(record["evidence_ids"], evidence, record[field])
 
     if document["kind"] == "ledger":
+        status = document["state"]["status"]
+        numbers = [record["number"] for record in document["rounds"]]
+        if numbers != list(range(1, len(numbers) + 1)):
+            raise ValueError("Round numbers must be consecutive and start at 1")
+        if status == "pending" and numbers:
+            raise ValueError("A pending ledger cannot have consumed rounds")
+        if len(numbers) > ROUND_LIMITS[document["profile"]]:
+            raise ValueError("Ledger exceeds the profile round limit")
         objections = index_ids(document["objections"])
+        verified_evidence = {entry["id"] for entry in document["evidence"] if entry["status"] == "verified"}
         for record in document["arbitration"]:
             identifier = record["objection_id"]
             require_ids([identifier], objections, "arbitration")
             if record["independent_review"] and document["runtime"] != "multiagent":
                 raise ValueError(f"{identifier}: independent review requires Multiagent runtime")
-            if record["disposition"] == "accepted":
-                available = {entry["id"] for entry in document["evidence"] if entry["status"] == "verified"}
-                if not (available & set(record["evidence_ids"])):
-                    raise ValueError(f"{identifier}: accepted disposition needs verified evidence")
+            if record["disposition"] == "accepted" and not verified_evidence.intersection(record["evidence_ids"]):
+                raise ValueError(f"{identifier}: accepted disposition needs verified evidence")
             duplicate = record["duplicate_of"]
             if record["disposition"] == "duplicate":
                 if duplicate is None or duplicate == identifier:
@@ -73,9 +82,15 @@ def check_references(document):
             if record["hard_constraint_violation"] and record["id"] in accepted
         ]
         verdict = document["verdict"]
-        if hard_violations and (verdict is None or verdict["outcome"] != "contradicted_or_infeasible"):
+        if hard_violations and status in STOP_STATUSES and (
+            status == "blocked" or verdict is None or verdict["outcome"] != "contradicted_or_infeasible"
+        ):
             raise ValueError("Confirmed hard constraint violation requires a contradicted_or_infeasible verdict")
+        graph_records = evidence | objections
+        for collection in ("claims", "assumptions", "hypotheses"):
+            graph_records |= {record["id"] for record in document[collection]}
         nodes = index_ids(document["graph"]["nodes"])
+        require_ids(sorted(node for node in nodes if not node.startswith("G")), graph_records, "graph node")
         for edge in document["graph"]["edges"]:
             require_ids([edge["source"], edge["target"]], nodes, "graph edge")
         check_graph(document["graph"])
@@ -83,7 +98,7 @@ def check_references(document):
 
 def validate(document):
     schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
-    if isinstance(document, dict) and document.get("kind") in {"ledger", "report"}:
+    if isinstance(document, dict) and document.get("kind") in ("ledger", "report"):
         # Select the branch to report the failing field instead of a generic oneOf error.
         schema["$ref"] = f"#/$defs/{document['kind']}"
         del schema["oneOf"]

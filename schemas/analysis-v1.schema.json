@@ -85,7 +85,66 @@
         "phase",
         "reason"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "complete",
+                  "partial",
+                  "blocked"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "phase": {
+                "const": "conclude"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "partial",
+                  "blocked"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "pending"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "phase": {
+                "const": "scope"
+              }
+            }
+          }
+        }
+      ]
     },
     "verdict": {
       "type": "object",
@@ -750,7 +809,41 @@
         "arbitration",
         "verdict"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "complete",
+                      "partial"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "target": {
+                "$ref": "#/$defs/target"
+              },
+              "runtime": {
+                "enum": [
+                  "native",
+                  "multiagent"
+                ]
+              },
+              "verdict": {
+                "$ref": "#/$defs/verdict"
+              }
+            }
+          }
+        }
+      ]
     },
     "report": {
       "type": "object",
@@ -762,7 +855,14 @@
           "const": "report"
         },
         "target": {
-          "$ref": "#/$defs/target"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/target"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "profile": {
           "$ref": "#/$defs/profile"
@@ -771,7 +871,14 @@
           "$ref": "#/$defs/state"
         },
         "verdict": {
-          "$ref": "#/$defs/verdict"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/verdict"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "findings": {
           "type": "array",
@@ -848,7 +955,50 @@
         "next_steps",
         "coverage"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "properties": {
+            "state": {
+              "properties": {
+                "status": {
+                  "enum": [
+                    "complete",
+                    "partial",
+                    "blocked"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "complete",
+                      "partial"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "target": {
+                "$ref": "#/$defs/target"
+              },
+              "verdict": {
+                "$ref": "#/$defs/verdict"
+              }
+            }
+          }
+        }
+      ]
     }
   }
 }

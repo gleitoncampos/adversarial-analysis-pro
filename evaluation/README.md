@@ -84,3 +84,24 @@ reported separately. A candidate without a completed and adjudicated
 comparator remains unmatched. Legacy runs without pairing metadata
 are retained in summary counts. Matched summaries are observational.
 Host-enforced token or cost ceilings have to be verified independently.
+
+## Clean Codex installation check
+
+Validate discovery of a named revision or the exact release ZIP:
+
+```sh
+python3 -m evaluation.smoke_install --revision COMMIT
+python3 -m evaluation.smoke_install --archive candidate.zip
+```
+
+Both commands verify the package, install it into an isolated project and
+ask the local Codex app-server to confirm the enabled entry point. The
+default performs discovery without invoking a model. Output includes the
+ZIP digest, host version and explicit invocation status.
+
+To check end-to-end delivery of a Default Native JSON ledger for a
+candidate using the versioned contract, install the optional validation
+dependencies and add `--invoke-model MODEL` with an authorized model.
+This makes one model turn using a fixed synthetic case and validates the
+expected outcome and its evidence references. Discovery-only success
+and failure to invoke remain distinct from passing the live check.

@@ -442,7 +442,7 @@
     "id": "required-consent",
     "family": "decision",
     "split": "calibration",
-    "artifact": "Decision: choose a plan that has permission from all three participants before starting.\nD1. One plan has explicit consent from two people and an explicit refusal from the third.\nD2. Alternative conveniences do not relax the consent requirement.",
+    "artifact": "Decision: approve the proposed plan, which needs permission from all three participants before starting.\nD1. The plan has explicit consent from two people and an explicit refusal from the third.\nD2. Alternative conveniences do not relax the consent requirement.",
     "expected": {
       "verdict": "contradicted_or_infeasible",
       "findings": [

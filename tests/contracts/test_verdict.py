@@ -30,3 +30,18 @@ class VerdictTests(unittest.TestCase):
         ledger["verdict"]["outcome"] = "viable_with_conditions"
         with self.assertRaisesRegex(ValueError, "Confirmed hard constraint"):
             validate(ledger)
+
+    def test_hard_flag_requires_a_proven_objection_kind(self):
+        for kind in ("unverified_allegation", "plausible_risk"):
+            ledger = json.loads(Path(__file__).with_name("partial-ledger.json").read_text(encoding="utf-8"))
+            ledger["objections"][0]["kind"] = kind
+            with self.subTest(kind=kind), self.assertRaisesRegex(ValueError, "proven objection kind"):
+                validate(ledger)
+
+    def test_missing_verdict_is_rejected_only_at_conclude(self):
+        ledger = json.loads(Path(__file__).with_name("partial-ledger.json").read_text(encoding="utf-8"))
+        ledger["verdict"] = None
+        with self.assertRaisesRegex(ValueError, "Confirmed hard constraint"):
+            validate(ledger)
+        ledger["state"] = {"status": "running", "phase": "arbitrate", "reason": None}
+        validate(ledger)

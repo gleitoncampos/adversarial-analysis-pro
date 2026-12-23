@@ -66,8 +66,18 @@ def check_references(document):
             record["id"] for record in document["objections"]
             if record["hard_constraint_violation"] and record["id"] in accepted
         ]
+        unproven = [
+            record["id"] for record in document["objections"]
+            if record["id"] in hard_violations
+            and record["kind"] in {"unverified_allegation", "plausible_risk"}
+        ]
+        if unproven:
+            raise ValueError(f"Hard constraint violation requires a proven objection kind: {unproven}")
         verdict = document["verdict"]
-        if hard_violations and (verdict is None or verdict["outcome"] != "contradicted_or_infeasible"):
+        if hard_violations and (
+            verdict["outcome"] != "contradicted_or_infeasible" if verdict is not None
+            else document["state"]["phase"] == "conclude"
+        ):
             raise ValueError("Confirmed hard constraint violation requires a contradicted_or_infeasible verdict")
         nodes = index_ids(document["graph"]["nodes"])
         for edge in document["graph"]["edges"]:

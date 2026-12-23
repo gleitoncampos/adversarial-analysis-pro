@@ -35,6 +35,12 @@ class LedgerStateTests(unittest.TestCase):
         self.ledger["verdict"] = None
         validate(self.ledger)
 
+    def test_running_ledger_cannot_keep_a_verdict_contradicting_a_hard_violation(self):
+        self.ledger["state"].update(status="running", phase="arbitrate", reason=None)
+        self.ledger["verdict"]["outcome"] = "inconclusive"
+        with self.assertRaisesRegex(ValueError, "contradicted_or_infeasible verdict"):
+            validate(self.ledger)
+
     def test_numbers_and_profile_cap(self):
         self.ledger["profile"] = "light"
         self.ledger["rounds"].append(dict(number=1, summary="Duplicate"))

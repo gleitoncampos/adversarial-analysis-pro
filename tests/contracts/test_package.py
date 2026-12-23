@@ -46,3 +46,14 @@ class PackageTests(unittest.TestCase):
                     output.writestr(item, content)
             with self.subTest(filename=filename), self.assertRaisesRegex(ValueError, missing):
                 verify_package(modified.getvalue())
+
+    def test_shipped_relative_links_are_accepted(self):
+        _, data = build_package(ROOT, BASELINE)
+        modified = BytesIO()
+        with ZipFile(BytesIO(data)) as original, ZipFile(modified, "w") as output:
+            for item in original.infolist():
+                content = original.read(item.filename)
+                if item.filename == f"{SKILL}/profiles/default.md":
+                    content += b"\nSee [methods](../references/methods.md#rubric) and [light](light.md).\n"
+                output.writestr(item, content)
+        self.assertEqual(verify_package(modified.getvalue()), "0.1.0")

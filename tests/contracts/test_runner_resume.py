@@ -44,7 +44,8 @@ class RunnerResumeTests(unittest.TestCase):
                    run_id="r", status="completed")
         with TemporaryDirectory() as directory:
             path = Path(directory) / "previous.jsonl"
-            for altered in (dict(row, ordinal=2), dict(row, host="other"), dict(row, plan_id="changed")):
+            for altered in (dict(row, ordinal=2), dict(row, arm="heavy"), dict(row, host="other"),
+                            dict(row, plan_id="changed")):
                 with self.subTest(altered=altered), self.assertRaises(ValueError):
                     path.write_text(json.dumps(altered) + "\n", encoding="utf-8")
                     read_previous_attempts(path, [attempt], plan_id="p", host="h")

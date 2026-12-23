@@ -17,8 +17,9 @@ congelado da issue #20. Mantenha o gabarito fora dos contextos de execução.
 4. Registre revisão, braço, caso, prompt enviado, saída bruta, tempo de
    execução, uso quando exposto e erro se houver. Marque metadados não
    expostos como desconhecidos. Compare as saídas com a mesma rubrica.
-5. Reexecute nas v0.2.0 e v0.3.0. Compare cada braço com o mesmo braço da
-   referência. Registre regressões e a correção ou o aceite explícito de
+5. Reexecute nas v0.2.0 e v0.3.0, instalando no braço da skill os mesmos
+   arquivos do commit da versão reexecutada, não os da baseline. Compare
+   cada braço com o mesmo braço da referência. Registre regressões e a correção ou o aceite explícito de
    cada regressão material. Falhas de instalação, ativação ou transporte
    são falhas de execução e ficam sem nota comportamental.
 

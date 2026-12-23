@@ -12,6 +12,7 @@ NEXT_PHASE = {
 }
 STOP_STATUSES = {"complete", "partial", "blocked"}
 ADVERSE_VERDICTS = {"contradicted_or_infeasible", "materially_compromised"}
+VERDICTS = ADVERSE_VERDICTS | {"robust_within_scope", "viable_with_conditions", "inconclusive"}
 
 
 @dataclass(frozen=True)
@@ -30,6 +31,8 @@ def check_trace(phases, profile, outcome, *, authorized_rounds=None, previous_ro
         raise ValueError("Trace must have a terminal execution status")
     if outcome.status != "complete" and not (outcome.reason or "").strip():
         raise ValueError("Partial or blocked status requires a reason")
+    if outcome.status == "complete" and outcome.verdict not in VERDICTS:
+        raise ValueError("Complete status requires a recognized verdict")
     if outcome.confirmed_hard_violation and (
         outcome.status == "blocked" or outcome.verdict not in ADVERSE_VERDICTS
     ):

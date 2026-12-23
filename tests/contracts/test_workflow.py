@@ -42,6 +42,11 @@ class WorkflowTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "conclude -> scope"):
             check_trace(START + ROUND + END + START + ROUND + END, "default", COMPLETE)
 
+    def test_complete_requires_recognized_verdict(self):
+        for verdict in (None, "invalid"):
+            with self.subTest(verdict=verdict), self.assertRaisesRegex(ValueError, "recognized verdict"):
+                check_trace(START + ROUND + END, "default", RunOutcome("complete", verdict))
+
     def test_early_block_requires_reason(self):
         self.assertEqual(check_trace(["scope", "conclude"], "default", RunOutcome("blocked", reason="No target.")), 0)
         with self.assertRaisesRegex(ValueError, "requires a reason"):

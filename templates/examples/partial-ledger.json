@@ -1,0 +1,107 @@
+{
+  "schema_version": "1.0.0",
+  "kind": "ledger",
+  "target": {
+    "name": "Indoor delivery plan",
+    "revision": "sample-1",
+    "decision": "Approve the specified route",
+    "scope": "Unmodified cart and published route"
+  },
+  "profile": "default",
+  "runtime": "native",
+  "claims": [
+    {
+      "id": "C1",
+      "statement": "The cart fits the route.",
+      "location": "Route card 2",
+      "evidence_ids": [
+        "E1"
+      ]
+    }
+  ],
+  "assumptions": [],
+  "evidence": [
+    {
+      "id": "E1",
+      "source": "Route card 2",
+      "locator": "Doorway and cart dimensions",
+      "observation": "The cart is 104 cm wide. The door is 97 cm wide. The cart cannot be disassembled for this delivery.",
+      "status": "verified"
+    }
+  ],
+  "hypotheses": [],
+  "objections": [
+    {
+      "id": "O1",
+      "location": "Route card 2",
+      "statement": "The specified cart cannot pass the doorway.",
+      "impact": "The proposed route cannot be used without a different cart or doorway.",
+      "kind": "logical_counterexample",
+      "severity": "critical",
+      "confidence": "high",
+      "evidence_ids": [
+        "E1"
+      ],
+      "hard_constraint_violation": true
+    }
+  ],
+  "graph": {
+    "nodes": [],
+    "edges": []
+  },
+  "coverage": [
+    {
+      "unit": "Doorway",
+      "status": "inspected",
+      "rationale": "Measurements are supplied.",
+      "revision": "sample-1",
+      "locator": "Route card 2",
+      "in_scope": true,
+      "criticality": "critical",
+      "dependencies": []
+    },
+    {
+      "unit": "Receiving",
+      "status": "not_inspected",
+      "rationale": "Schedule unavailable.",
+      "revision": "sample-1",
+      "locator": "Receiving schedule",
+      "in_scope": true,
+      "criticality": "normal",
+      "dependencies": []
+    }
+  ],
+  "rounds": [
+    {
+      "number": 1,
+      "summary": "Compared the route width with the cart and checked the handling constraint."
+    }
+  ],
+  "usage": [],
+  "verdict": {
+    "outcome": "contradicted_or_infeasible",
+    "rationale": "The cart exceeds the available width on the specified route.",
+    "confidence": "high",
+    "evidence_ids": [
+      "E1"
+    ]
+  },
+  "state": {
+    "status": "partial",
+    "phase": "conclude",
+    "reason": "The receiving schedule was unavailable."
+  },
+  "arbitration": [
+    {
+      "objection_id": "O1",
+      "disposition": "accepted",
+      "duplicate_of": null,
+      "rationale": "The cart is 7 cm wider than the opening.",
+      "evidence_ids": [
+        "E1"
+      ],
+      "independent_review": false,
+      "dissent": []
+    }
+  ]
+}

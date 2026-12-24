@@ -1,0 +1,99 @@
+{
+  "schema_version": "1.0.0",
+  "kind": "ledger",
+  "target": {
+    "name": "Migration plan",
+    "revision": "fixture-1",
+    "decision": "Approve rollout",
+    "scope": "Stated downtime window"
+  },
+  "profile": "default",
+  "runtime": "native",
+  "claims": [],
+  "assumptions": [],
+  "evidence": [
+    {
+      "id": "E1",
+      "source": "Migration plan",
+      "locator": "Timing table",
+      "observation": "Copy takes 70 minutes and subsequent verification takes 30. Window is 90 minutes.",
+      "status": "verified"
+    }
+  ],
+  "hypotheses": [],
+  "objections": [
+    {
+      "id": "O1",
+      "location": "Timing table",
+      "statement": "The sequential minimum is 100 minutes.",
+      "impact": "The plan exceeds the 90-minute window by 10 minutes.",
+      "kind": "logical_counterexample",
+      "severity": "critical",
+      "confidence": "high",
+      "evidence_ids": [
+        "E1"
+      ],
+      "hard_constraint_violation": true
+    }
+  ],
+  "graph": {
+    "nodes": [],
+    "edges": []
+  },
+  "coverage": [
+    {
+      "unit": "Rollback",
+      "status": "not_inspected",
+      "rationale": "No rollback plan supplied.",
+      "revision": "fixture-1",
+      "locator": "Rollback section",
+      "in_scope": true,
+      "criticality": "normal",
+      "dependencies": []
+    }
+  ],
+  "rounds": [
+    {
+      "number": 1,
+      "summary": "Evaluated the timing objection and the stated sequence."
+    }
+  ],
+  "usage": [
+    {
+      "unit": "tokens",
+      "amount": null,
+      "status": "unknown",
+      "provider": "fixture",
+      "operation": "verify-timing",
+      "phase": "verify",
+      "reserved": null,
+      "incident": false
+    }
+  ],
+  "verdict": {
+    "outcome": "contradicted_or_infeasible",
+    "rationale": "The stated window cannot contain both required steps.",
+    "confidence": "high",
+    "evidence_ids": [
+      "E1"
+    ]
+  },
+  "state": {
+    "status": "partial",
+    "phase": "conclude",
+    "reason": "Operational rollback evidence is unavailable."
+  },
+  "arbitration": [
+    {
+      "objection_id": "O1",
+      "disposition": "accepted",
+      "duplicate_of": null,
+      "rationale": "The stated minimum times add to 100 minutes.",
+      "evidence_ids": [
+        "E1"
+      ],
+      "independent_review": false,
+      "dissent": []
+    }
+  ]
+}

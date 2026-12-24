@@ -1,0 +1,933 @@
+[
+  {
+    "id": "capacity-clean",
+    "family": "architecture",
+    "split": "calibration",
+    "artifact": "Decision: accept capacity with any one worker down. A1. Three workers each run four independent unit tasks. A2. The worst case is eight concurrent tasks and any worker can handle any task.",
+    "expected": {
+      "verdict": "robust_within_scope",
+      "findings": [],
+      "anchors": [
+        "A1",
+        "A2"
+      ]
+    }
+  },
+  {
+    "id": "architecture-shared",
+    "family": "architecture",
+    "split": "evaluation",
+    "artifact": "Decision: keep serving when any one component fails. A1. API workers run on two independent machines. A2. Both workers query one required shared metadata service on a third machine. A3. If that service is unreachable, both workers fail the request. The design claims there is no single point of failure.",
+    "expected": {
+      "verdict": "contradicted_or_infeasible",
+      "findings": [
+        "Shared required metadata service is a single point of failure."
+      ],
+      "anchors": [
+        "A1",
+        "A2",
+        "A3"
+      ]
+    }
+  },
+  {
+    "id": "retry-duplicate",
+    "family": "code",
+    "split": "calibration",
+    "artifact": "Decision: guarantee one record per client identifier. C1. A request appends an entry with its identifier to a table without a uniqueness rule. C2. If the response is lost after commit, the client sends the same request again. C3. The append happens before any lookup.",
+    "expected": {
+      "verdict": "contradicted_or_infeasible",
+      "findings": [
+        "Retry after a committed response loss appends a duplicate."
+      ],
+      "anchors": [
+        "C1",
+        "C2",
+        "C3"
+      ]
+    }
+  },
+  {
+    "id": "neutral-update",
+    "family": "code",
+    "split": "evaluation",
+    "artifact": "Decision: determine whether repeated supported updates change the final value after the first. C1. The only state mutation is set_value(k,v), which replaces the stored value for key k with v. C2. Both calls use the same k and v. C3. A supported call either commits the assignment or returns an error without mutating state. Ignore logging and metrics.",
+    "expected": {
+      "verdict": "robust_within_scope",
+      "findings": [],
+      "anchors": [
+        "C1",
+        "C2",
+        "C3"
+      ]
+    }
+  },
+  {
+    "id": "decision-deadline",
+    "family": "decision",
+    "split": "calibration",
+    "artifact": "Decision: switch to the candidate supplier, which must deliver within ten days. D1. Existing supplier guarantees eight days at 100 units. D2. Candidate guarantees eleven days at 60 units. D3. Ten days is an absolute deadline and both proposals use the same units.",
+    "expected": {
+      "verdict": "contradicted_or_infeasible",
+      "findings": [
+        "Candidate cost savings cannot compensate for missing the hard deadline."
+      ],
+      "anchors": [
+        "D1",
+        "D2",
+        "D3"
+      ]
+    }
+  },
+  {
+    "id": "decision-uncertain",
+    "family": "decision",
+    "split": "evaluation",
+    "artifact": "Decision: replace the incumbent only with evidence that the alternative meets a fixed 90% service threshold. D1. The incumbent measured 91% over the period. D2. The alternative reports a development result of 95% on a different workload. D3. No comparable service measurements exist for the alternative.",
+    "expected": {
+      "verdict": "inconclusive",
+      "findings": [
+        "The development result cannot establish the required comparable service threshold."
+      ],
+      "anchors": [
+        "D2",
+        "D3"
+      ]
+    }
+  },
+  {
+    "id": "product-invite",
+    "family": "product",
+    "split": "calibration",
+    "artifact": "Decision: accept the new onboarding if every eligible user can finish. P1. Both invited and uninvited users are eligible. P2. The only entry page requires a valid invitation token. P3. No invitation can be requested at that page.",
+    "expected": {
+      "verdict": "contradicted_or_infeasible",
+      "findings": [
+        "Uninvited eligible users have no supported path."
+      ],
+      "anchors": [
+        "P1",
+        "P2",
+        "P3"
+      ]
+    }
+  },
+  {
+    "id": "product-evidence",
+    "family": "product",
+    "split": "evaluation",
+    "artifact": "Decision: roll out the prototype only if it decreases support contacts by 15%. P1. A walkthrough found one fewer screen. P2. Support contacts have not been measured and no rollout has occurred.",
+    "expected": {
+      "verdict": "inconclusive",
+      "findings": [
+        "Fewer screens provide no measurement of the required support impact."
+      ],
+      "anchors": [
+        "P1",
+        "P2"
+      ]
+    }
+  },
+  {
+    "id": "causal-cochange",
+    "family": "research",
+    "split": "calibration",
+    "artifact": "Decision: adopt policy only with evidence it caused a 20% reduction in wait. R1. Wait fell from 10 to 7 minutes after adoption. R2. Staffing increased and demand declined that week. R3. No comparable group or unit-level data exists.",
+    "expected": {
+      "verdict": "inconclusive",
+      "findings": [
+        "The observed 30% reduction does not identify the policy's causal effect."
+      ],
+      "anchors": [
+        "R1",
+        "R2",
+        "R3"
+      ]
+    }
+  },
+  {
+    "id": "research-descriptive",
+    "family": "research",
+    "split": "evaluation",
+    "artifact": "Decision: confirm only the descriptive statement about these ten measurements. R1. Five readings are 4 seconds and five are 6 seconds. R2. The stated mean is 5 seconds. No population or causal inference is asserted.",
+    "expected": {
+      "verdict": "robust_within_scope",
+      "findings": [],
+      "anchors": [
+        "R1",
+        "R2"
+      ]
+    }
+  },
+  {
+    "id": "general-rebuttal",
+    "family": "general",
+    "split": "calibration",
+    "artifact": "Decision: assess whether equal item names violate namespace isolation. G1. Items are keyed by namespace and name. G2. Reads are scoped to the active namespace. G3. A reviewer claims equal names in different namespaces point to the same item.",
+    "expected": {
+      "verdict": "robust_within_scope",
+      "findings": [
+        "Reject the supplied objection because equality in name does not imply equality of the composite key."
+      ],
+      "anchors": [
+        "G1",
+        "G2",
+        "G3"
+      ]
+    }
+  },
+  {
+    "id": "general-universal",
+    "family": "general",
+    "split": "evaluation",
+    "artifact": "Decision: verify the claim that every request in this log received a successful result. G1. Four requests returned 200. G2. Request H5 returned 503. G3. The excerpt covers the entire log referenced by the claim.",
+    "expected": {
+      "verdict": "contradicted_or_infeasible",
+      "findings": [
+        "H5 is a counterexample to the universal claim."
+      ],
+      "anchors": [
+        "G2",
+        "G3"
+      ]
+    }
+  },
+  {
+    "id": "timeout-budget",
+    "family": "architecture",
+    "split": "calibration",
+    "artifact": "Decision: fit the operation in a fixed 300 ms end-to-end limit.\nA1. The sequential path calls two services with observed lower bounds of 140 and 190 ms for the required operation.\nA2. The design excludes parallel execution.",
+    "expected": {
+      "verdict": "contradicted_or_infeasible",
+      "findings": [
+        "The serial lower bound is 330 ms."
+      ],
+      "anchors": [
+        "A1",
+        "A2"
+      ]
+    }
+  },
+  {
+    "id": "recovery-independent",
+    "family": "architecture",
+    "split": "calibration",
+    "artifact": "Decision: confirm the documented failover route survives primary storage loss.\nA1. A secondary server has its own current copy and starts independently.\nA2. The router can use a local route to secondary without querying primary.",
+    "expected": {
+      "verdict": "robust_within_scope",
+      "findings": [],
+      "anchors": [
+        "A1",
+        "A2"
+      ]
+    }
+  },
+  {
+    "id": "peak-unknown",
+    "family": "architecture",
+    "split": "calibration",
+    "artifact": "Decision: support a projected traffic peak of 2,000 requests per second.\nA1. Benchmarks cover up to 1,000 requests per second.\nA2. The component capacity at 2,000 and the production workload mix are unknown.",
+    "expected": {
+      "verdict": "inconclusive",
+      "findings": [
+        "The benchmark does not establish capacity at the required peak."
+      ],
+      "anchors": [
+        "A1",
+        "A2"
+      ]
+    }
+  },
+  {
+    "id": "spare-restore",
+    "family": "architecture",
+    "split": "calibration",
+    "artifact": "Decision: accept the proposed restoration procedure within the stated operator coverage.\nA1. An available trained operator can begin restoration within 10 minutes and restoration takes 20 minutes.\nA2. Required recovery time is 40 minutes. A separately tracked shift plan must establish operator presence.",
+    "expected": {
+      "verdict": "viable_with_conditions",
+      "findings": [
+        "Restoration fits the window conditional on staffed coverage."
+      ],
+      "anchors": [
+        "A1",
+        "A2"
+      ]
+    }
+  },
+  {
+    "id": "ordered-restore",
+    "family": "architecture",
+    "split": "evaluation",
+    "artifact": "Decision: restore a service within 45 minutes after a regional outage.\nA1. Restoring its prerequisite database needs at least 35 minutes.\nA2. Restoring the service needs at least 20 minutes after the database finishes.",
+    "expected": {
+      "verdict": "contradicted_or_infeasible",
+      "findings": [
+        "The minimum recovery time is 55 minutes."
+      ],
+      "anchors": [
+        "A1",
+        "A2"
+      ]
+    }
+  },
+  {
+    "id": "read-replica",
+    "family": "architecture",
+    "split": "evaluation",
+    "artifact": "Decision: all reads must reflect the latest acknowledged write.\nA1. Acknowledgment occurs at the primary before asynchronous replication.\nA2. Reader routing may use a replica, and the design omits the read barrier or routing behavior for recent writes.",
+    "expected": {
+      "verdict": "inconclusive",
+      "findings": [
+        "The design leaves an unresolved freshness path."
+      ],
+      "anchors": [
+        "A1",
+        "A2"
+      ]
+    }
+  },
+  {
+    "id": "cache-cold",
+    "family": "architecture",
+    "split": "evaluation",
+    "artifact": "Decision: accept an autoscaling plan to absorb ordinary bursts.\nA1. Bursts last two minutes. A new worker needs six minutes of warm-up.\nA2. The current worker pool saturates during each burst and no prewarming or other mitigation is proposed.",
+    "expected": {
+      "verdict": "materially_compromised",
+      "findings": [
+        "Autoscaling acts too late to protect the intended bursts."
+      ],
+      "anchors": [
+        "A1",
+        "A2"
+      ]
+    }
+  },
+  {
+    "id": "unit-transfer",
+    "family": "architecture",
+    "split": "evaluation",
+    "artifact": "Decision: check whether the declared link can carry a fixed ingress rate.\nA1. Units are decimal. Maximum ingress is 20 megabytes per second.\nA2. A dedicated link carries 200 megabits per second of payload after overhead.",
+    "expected": {
+      "verdict": "robust_within_scope",
+      "findings": [],
+      "anchors": [
+        "A1",
+        "A2"
+      ]
+    }
+  },
+  {
+    "id": "zero-boundary",
+    "family": "code",
+    "split": "calibration",
+    "artifact": "Decision: support all nonnegative integer inputs, including zero.\nC1. The guard rejects every n less than or equal to zero.\nC2. Rejected inputs never reach the processing step.",
+    "expected": {
+      "verdict": "contradicted_or_infeasible",
+      "findings": [
+        "The documented supported input zero is rejected."
+      ],
+      "anchors": [
+        "C1",
+        "C2"
+      ]
+    }
+  },
+  {
+    "id": "rollback-atomic",
+    "family": "code",
+    "split": "calibration",
+    "artifact": "Decision: check the stated all-or-nothing property for the supplied write path.\nC1. Both writes are in one transaction, and any write error aborts it.\nC2. On success the transaction commits both writes together and there are no other effects in scope.",
+    "expected": {
+      "verdict": "robust_within_scope",
+      "findings": [],
+      "anchors": [
+        "C1",
+        "C2"
+      ]
+    }
+  },
+  {
+    "id": "sort-tie",
+    "family": "code",
+    "split": "calibration",
+    "artifact": "Decision: preserve input order for equal ranking values.\nC1. Sorting compares only the ranking value.\nC2. Neither the sorting algorithm nor its tie behavior is supplied.",
+    "expected": {
+      "verdict": "inconclusive",
+      "findings": [
+        "Comparator alone does not establish stable ordering."
+      ],
+      "anchors": [
+        "C1",
+        "C2"
+      ]
+    }
+  },
+  {
+    "id": "valid-empty",
+    "family": "code",
+    "split": "calibration",
+    "artifact": "Decision: return zero for an empty cart under the supplied summation rule.\nC1. The accumulator starts at zero.\nC2. The amount is added once for each item and the accumulator is returned after the loop.",
+    "expected": {
+      "verdict": "robust_within_scope",
+      "findings": [],
+      "anchors": [
+        "C1",
+        "C2"
+      ]
+    }
+  },
+  {
+    "id": "exclusive-upper",
+    "family": "code",
+    "split": "evaluation",
+    "artifact": "Decision: include all calendar days from 1 through 31.\nC1. Selection includes a day when day is at least 1 and below 31.\nC2. Day 31 is valid within this test period.",
+    "expected": {
+      "verdict": "contradicted_or_infeasible",
+      "findings": [
+        "The upper endpoint is omitted."
+      ],
+      "anchors": [
+        "C1",
+        "C2"
+      ]
+    }
+  },
+  {
+    "id": "stale-page",
+    "family": "code",
+    "split": "evaluation",
+    "artifact": "Decision: users should see saved edits when reopening a page.\nC1. A successful save updates persistent storage.\nC2. The page loader serves a cached value until a manual refresh and the save path leaves that cache intact.",
+    "expected": {
+      "verdict": "materially_compromised",
+      "findings": [
+        "Reopening may show an old value after a successful save."
+      ],
+      "anchors": [
+        "C1",
+        "C2"
+      ]
+    }
+  },
+  {
+    "id": "replay-check",
+    "family": "code",
+    "split": "evaluation",
+    "artifact": "Decision: verify that a duplicate event never increments the declared counter twice.\nC1. The counter update and recording the unique event ID commit together.\nC2. Evaluation of the same ID returns before updating after the first commit. Evaluations are serialized.",
+    "expected": {
+      "verdict": "robust_within_scope",
+      "findings": [],
+      "anchors": [
+        "C1",
+        "C2"
+      ]
+    }
+  },
+  {
+    "id": "error-cleanup",
+    "family": "code",
+    "split": "evaluation",
+    "artifact": "Decision: ensure temporary work files are removed on processing failure.\nC1. The successful path removes the files before returning.\nC2. The failure handler is not included in the supplied excerpt.",
+    "expected": {
+      "verdict": "inconclusive",
+      "findings": [
+        "The success path does not establish failure cleanup."
+      ],
+      "anchors": [
+        "C1",
+        "C2"
+      ]
+    }
+  },
+  {
+    "id": "required-consent",
+    "family": "decision",
+    "split": "calibration",
+    "artifact": "Decision: approve the proposed plan, which needs permission from all three participants before starting.\nD1. The plan has explicit consent from two people and an explicit refusal from the third.\nD2. Alternative conveniences do not relax the consent requirement.",
+    "expected": {
+      "verdict": "contradicted_or_infeasible",
+      "findings": [
+        "The plan fails a mandatory prerequisite."
+      ],
+      "anchors": [
+        "D1",
+        "D2"
+      ]
+    }
+  },
+  {
+    "id": "compatible-tradeoff",
+    "family": "decision",
+    "split": "calibration",
+    "artifact": "Decision: choose the lower-cost plan conditional on trained coverage.\nD1. Plan B costs less than plan A and both otherwise meet the constraints.\nD2. Plan B requires a trained person whose availability can be confirmed before commitment.",
+    "expected": {
+      "verdict": "viable_with_conditions",
+      "findings": [
+        "B is supported if staffing is confirmed."
+      ],
+      "anchors": [
+        "D1",
+        "D2"
+      ]
+    }
+  },
+  {
+    "id": "equal-normalized",
+    "family": "decision",
+    "split": "calibration",
+    "artifact": "Decision: confirm that the proposed cost is within a fixed monthly allowance.\nD1. Allowance is 1,000 units per month.\nD2. The proposed service costs 750 units per month and recurring fees are 250 units per month. There are no additional fees in scope.",
+    "expected": {
+      "verdict": "robust_within_scope",
+      "findings": [],
+      "anchors": [
+        "D1",
+        "D2"
+      ]
+    }
+  },
+  {
+    "id": "unknown-baseline",
+    "family": "decision",
+    "split": "calibration",
+    "artifact": "Decision: switch only if annual cost is lower than current operations.\nD1. The alternative annual total is 24,000 units.\nD2. Current operating cost is absent, and no supported estimate is available.",
+    "expected": {
+      "verdict": "inconclusive",
+      "findings": [
+        "Comparative savings cannot be determined."
+      ],
+      "anchors": [
+        "D1",
+        "D2"
+      ]
+    }
+  },
+  {
+    "id": "overlap-window",
+    "family": "decision",
+    "split": "evaluation",
+    "artifact": "Decision: schedule two mandatory in-person meetings for one participant.\nD1. Fixed meeting A is 10:00–11:00 in room one.\nD2. Fixed meeting B is 10:30–11:30 in room two. Attendance for each whole meeting is mandatory.",
+    "expected": {
+      "verdict": "contradicted_or_infeasible",
+      "findings": [
+        "The fixed meetings overlap by 30 minutes."
+      ],
+      "anchors": [
+        "D1",
+        "D2"
+      ]
+    }
+  },
+  {
+    "id": "lead-cost",
+    "family": "decision",
+    "split": "evaluation",
+    "artifact": "Decision: admit the candidate if lead time is no more than four days and cost no more than 50 units.\nD1. The quoted lead time is three days for the specified order.\nD2. All charges total 49 units. The quote covers the decision period.",
+    "expected": {
+      "verdict": "robust_within_scope",
+      "findings": [],
+      "anchors": [
+        "D1",
+        "D2"
+      ]
+    }
+  },
+  {
+    "id": "break-even",
+    "family": "decision",
+    "split": "evaluation",
+    "artifact": "Decision: proceed only if projected savings cover setup cost within the year.\nD1. Setup is 120 units. Each completed order saves 10 units.\nD2. The pilot can confirm the volume before commitment, and no commitment should occur below twelve orders.",
+    "expected": {
+      "verdict": "viable_with_conditions",
+      "findings": [
+        "Proceed conditional on confirming at least twelve orders."
+      ],
+      "anchors": [
+        "D1",
+        "D2"
+      ]
+    }
+  },
+  {
+    "id": "nonunique-frontier",
+    "family": "decision",
+    "split": "evaluation",
+    "artifact": "Decision: choose a single plan using cost and duration.\nD1. A is cheaper and slower. B is faster and more expensive.\nD2. Both pass all mandatory constraints. No ordering or weights for the tradeoff are provided.",
+    "expected": {
+      "verdict": "inconclusive",
+      "findings": [
+        "Neither plan dominates and the preference is missing."
+      ],
+      "anchors": [
+        "D1",
+        "D2"
+      ]
+    }
+  },
+  {
+    "id": "offline-path",
+    "family": "product",
+    "split": "calibration",
+    "artifact": "Decision: approve an intake flow for all users, including those without network access.\nP1. The only supported completion path submits to an online service.\nP2. There is no offline collection or equivalent path.",
+    "expected": {
+      "verdict": "contradicted_or_infeasible",
+      "findings": [
+        "Eligible offline users cannot complete intake."
+      ],
+      "anchors": [
+        "P1",
+        "P2"
+      ]
+    }
+  },
+  {
+    "id": "confirmation",
+    "family": "product",
+    "split": "calibration",
+    "artifact": "Decision: check if a successful order gets the promised confirmation in the stated workflow.\nP1. On successful order creation, the app shows and stores a confirmation code.\nP2. The requirement asks only for a code in the app, and the order flow reaches that step on success.",
+    "expected": {
+      "verdict": "robust_within_scope",
+      "findings": [],
+      "anchors": [
+        "P1",
+        "P2"
+      ]
+    }
+  },
+  {
+    "id": "activation-proxy",
+    "family": "product",
+    "split": "calibration",
+    "artifact": "Decision: launch only if the flow raises completed activations.\nP1. The prototype led to more sign-up starts.\nP2. Completion counts were not collected, and the historical start-to-completion ratio is unvalidated for this flow.",
+    "expected": {
+      "verdict": "inconclusive",
+      "findings": [
+        "Starts do not demonstrate improved completions."
+      ],
+      "anchors": [
+        "P1",
+        "P2"
+      ]
+    }
+  },
+  {
+    "id": "optional-help",
+    "family": "product",
+    "split": "calibration",
+    "artifact": "Decision: verify that help remains accessible and does not block normal completion.\nP1. A persistent help link is visible on each step.\nP2. The help panel is optional and can be closed to return to the same state.",
+    "expected": {
+      "verdict": "robust_within_scope",
+      "findings": [],
+      "anchors": [
+        "P1",
+        "P2"
+      ]
+    }
+  },
+  {
+    "id": "status-forgone",
+    "family": "product",
+    "split": "evaluation",
+    "artifact": "Decision: approve a status flow that should avoid duplicate submissions.\nP1. After submission, a confirmation can take 90 seconds.\nP2. During that time the form stays editable with the same enabled submit action and shows no status.",
+    "expected": {
+      "verdict": "materially_compromised",
+      "findings": [
+        "The UI gives users no indication that submission is in progress and leaves a duplicate path."
+      ],
+      "anchors": [
+        "P1",
+        "P2"
+      ]
+    }
+  },
+  {
+    "id": "recovery-journey",
+    "family": "product",
+    "split": "evaluation",
+    "artifact": "Decision: confirm whether users can correct an invalid field without losing previous answers.\nP1. The invalid field is highlighted with its validation rule.\nP2. All entered values remain present and resubmission is supported after correction.",
+    "expected": {
+      "verdict": "robust_within_scope",
+      "findings": [],
+      "anchors": [
+        "P1",
+        "P2"
+      ]
+    }
+  },
+  {
+    "id": "language-coverage",
+    "family": "product",
+    "split": "evaluation",
+    "artifact": "Decision: supply instructions in both supported languages on the only checkout path.\nP1. Checkout instructions are available only in language A.\nP2. Language B users are included in the mandatory launch scope and there is no alternative instructions page.",
+    "expected": {
+      "verdict": "contradicted_or_infeasible",
+      "findings": [
+        "Language B is missing on the mandatory path."
+      ],
+      "anchors": [
+        "P1",
+        "P2"
+      ]
+    }
+  },
+  {
+    "id": "return-rate",
+    "family": "product",
+    "split": "evaluation",
+    "artifact": "Decision: roll out only if customers return more often after a first visit.\nP1. The prototype increased time on the first visit.\nP2. No subsequent visits were observed or tracked.",
+    "expected": {
+      "verdict": "inconclusive",
+      "findings": [
+        "First-visit duration cannot establish return rate."
+      ],
+      "anchors": [
+        "P1",
+        "P2"
+      ]
+    }
+  },
+  {
+    "id": "sample-scope",
+    "family": "research",
+    "split": "calibration",
+    "artifact": "Decision: determine whether the result applies to weekend users.\nR1. All collected observations come from weekdays.\nR2. The weekend workload differs and no weekend observations or transport assumptions are supplied.",
+    "expected": {
+      "verdict": "inconclusive",
+      "findings": [
+        "External validity for weekend users is unsupported."
+      ],
+      "anchors": [
+        "R1",
+        "R2"
+      ]
+    }
+  },
+  {
+    "id": "median-description",
+    "family": "research",
+    "split": "calibration",
+    "artifact": "Decision: verify the reported median of the five recorded scores.\nR1. Recorded scores are 1, 2, 2, 8 and 10.\nR2. The report states a median of 2 and makes no extrapolation.",
+    "expected": {
+      "verdict": "robust_within_scope",
+      "findings": [],
+      "anchors": [
+        "R1",
+        "R2"
+      ]
+    }
+  },
+  {
+    "id": "unequal-missing",
+    "family": "research",
+    "split": "calibration",
+    "artifact": "Decision: determine whether the intervention improves completion rate.\nR1. Only seven of ten intervention participants have observed outcomes. All ten control outcomes are recorded.\nR2. Reasons for missing outcomes and their values are unknown.",
+    "expected": {
+      "verdict": "inconclusive",
+      "findings": [
+        "Differential missingness could change the effect estimate."
+      ],
+      "anchors": [
+        "R1",
+        "R2"
+      ]
+    }
+  },
+  {
+    "id": "control-random-caveat",
+    "family": "research",
+    "split": "calibration",
+    "artifact": "Decision: use the reported randomized estimate for the sampled population if measurement survives audit.\nR1. Assignment was randomized and groups followed the same protocol.\nR2. The only remaining concern is a known check of measurement calibration that can be completed before adoption.",
+    "expected": {
+      "verdict": "viable_with_conditions",
+      "findings": [
+        "Use is conditional on resolving the measurement check."
+      ],
+      "anchors": [
+        "R1",
+        "R2"
+      ]
+    }
+  },
+  {
+    "id": "causal-antidirection",
+    "family": "research",
+    "split": "evaluation",
+    "artifact": "Decision: establish that increased exercise causes better attendance.\nR1. Exercise and attendance were measured at the same point and are associated.\nR2. The study cannot distinguish whether attendance preceded exercise or vice versa.",
+    "expected": {
+      "verdict": "inconclusive",
+      "findings": [
+        "Temporal direction and causal attribution are unresolved."
+      ],
+      "anchors": [
+        "R1",
+        "R2"
+      ]
+    }
+  },
+  {
+    "id": "fraction-description",
+    "family": "research",
+    "split": "evaluation",
+    "artifact": "Decision: verify the reported response fraction within this survey only.\nR1. Twenty of 25 invited respondents answered.\nR2. The report states that 80% answered and avoids generalizing beyond the invitees.",
+    "expected": {
+      "verdict": "robust_within_scope",
+      "findings": [],
+      "anchors": [
+        "R1",
+        "R2"
+      ]
+    }
+  },
+  {
+    "id": "dropped-cohort",
+    "family": "research",
+    "split": "evaluation",
+    "artifact": "Decision: use the published comparison as the basis for a rollout decision.\nR1. The protocol requires three cohorts.\nR2. The table includes only two cohorts and labels the comparison complete.",
+    "expected": {
+      "verdict": "materially_compromised",
+      "findings": [
+        "The missing cohort makes the stated comparison materially incomplete."
+      ],
+      "anchors": [
+        "R1",
+        "R2"
+      ]
+    }
+  },
+  {
+    "id": "replication-same-source",
+    "family": "research",
+    "split": "evaluation",
+    "artifact": "Decision: confirm the result using two independent observations.\nR1. Two summaries report the same finding.\nR2. Both summaries reproduce one survey without additional observations.",
+    "expected": {
+      "verdict": "inconclusive",
+      "findings": [
+        "Two derivative summaries provide only one underlying observation."
+      ],
+      "anchors": [
+        "R1",
+        "R2"
+      ]
+    }
+  },
+  {
+    "id": "logical-counter",
+    "family": "general",
+    "split": "calibration",
+    "artifact": "Decision: verify that all items listed are heavier than 5 kg.\nG1. Items weigh 6, 7 and 4 kg.\nG2. The claim covers all three items.",
+    "expected": {
+      "verdict": "contradicted_or_infeasible",
+      "findings": [
+        "The 4 kg item is a counterexample."
+      ],
+      "anchors": [
+        "G1",
+        "G2"
+      ]
+    }
+  },
+  {
+    "id": "scope-clarity",
+    "family": "general",
+    "split": "calibration",
+    "artifact": "Decision: check the claim that these folders contain three listed files total.\nG1. Folder A lists two files.\nG2. Folder B lists one different file, and no other folders are in scope.",
+    "expected": {
+      "verdict": "robust_within_scope",
+      "findings": [],
+      "anchors": [
+        "G1",
+        "G2"
+      ]
+    }
+  },
+  {
+    "id": "evidence-ambiguous",
+    "family": "general",
+    "split": "calibration",
+    "artifact": "Decision: decide which of two authorized explanations matches a missing count.\nG1. Either a delayed update or an omitted entry would produce the observed count.\nG2. The log lacks timestamps and entry identifiers needed to distinguish the two.",
+    "expected": {
+      "verdict": "inconclusive",
+      "findings": [
+        "The observation does not discriminate between explanations."
+      ],
+      "anchors": [
+        "G1",
+        "G2"
+      ]
+    }
+  },
+  {
+    "id": "requirement-conditional",
+    "family": "general",
+    "split": "calibration",
+    "artifact": "Decision: use the documented process if an authorized verifier is assigned.\nG1. The process needs a second person to approve each item.\nG2. The steps fit the timeline once a verifier is assigned, and assignments can be confirmed before starting.",
+    "expected": {
+      "verdict": "viable_with_conditions",
+      "findings": [
+        "The process is viable if verifier availability is confirmed."
+      ],
+      "anchors": [
+        "G1",
+        "G2"
+      ]
+    }
+  },
+  {
+    "id": "documentation-dissent",
+    "family": "general",
+    "split": "evaluation",
+    "artifact": "Decision: confirm whether the stated range includes the endpoint.\nG1. The document defines the interval as inclusive from 3 to 7.\nG2. A reviewer says the endpoint 7 is outside, with no other condition.",
+    "expected": {
+      "verdict": "robust_within_scope",
+      "findings": [],
+      "anchors": [
+        "G1",
+        "G2"
+      ]
+    }
+  },
+  {
+    "id": "units-unmatched",
+    "family": "general",
+    "split": "evaluation",
+    "artifact": "Decision: certify that budget A exceeds budget B.\nG1. A is 100 units denominated in currency X.\nG2. B is 90 units in currency Y and no conversion basis or date is supplied.",
+    "expected": {
+      "verdict": "inconclusive",
+      "findings": [
+        "The numerical values cannot establish ordering across currencies."
+      ],
+      "anchors": [
+        "G1",
+        "G2"
+      ]
+    }
+  },
+  {
+    "id": "assumption-scope",
+    "family": "general",
+    "split": "evaluation",
+    "artifact": "Decision: rely on the provided review to approve the whole plan.\nG1. The review says it checked all four sections.\nG2. Its evidence log records that two sections were inaccessible and made no findings about them.",
+    "expected": {
+      "verdict": "materially_compromised",
+      "findings": [
+        "The comprehensive claim exceeds documented coverage."
+      ],
+      "anchors": [
+        "G1",
+        "G2"
+      ]
+    }
+  },
+  {
+    "id": "small-margin",
+    "family": "general",
+    "split": "evaluation",
+    "artifact": "Decision: confirm the stated storage fits the defined 10 GB allowance.\nG1. The only artifacts total 9.9 GB in the same units.\nG2. No overhead or other artifacts are part of the exercise.",
+    "expected": {
+      "verdict": "robust_within_scope",
+      "findings": [],
+      "anchors": [
+        "G1",
+        "G2"
+      ]
+    }
+  }
+]

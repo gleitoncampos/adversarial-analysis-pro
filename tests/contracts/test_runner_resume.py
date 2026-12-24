@@ -49,6 +49,11 @@ class RunnerResumeTests(unittest.TestCase):
                 with self.subTest(altered=altered), self.assertRaises(ValueError):
                     path.write_text(json.dumps(altered) + "\n", encoding="utf-8")
                     read_previous_attempts(path, [attempt], plan_id="p", host="h")
+            second = dict(attempt, arm="heavy")
+            path.write_text(json.dumps(dict(row, planned_attempts=2)) + "\n"
+                            + json.dumps(dict(row, **second, ordinal=2, planned_attempts=2)) + "\n", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "repeated run identity"):
+                read_previous_attempts(path, [attempt, second], plan_id="p", host="h")
             path.write_text('{"truncated":', encoding="utf-8")
             with self.assertRaises(ValueError):
                 read_previous_attempts(path, [attempt], plan_id="p", host="h")

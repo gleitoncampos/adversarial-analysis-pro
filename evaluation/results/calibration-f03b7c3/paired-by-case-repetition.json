@@ -1,0 +1,192 @@
+{
+ "gpt-6-luna light vs comparison": {
+  "candidate": {
+   "n": 28,
+   "cv": 0.643,
+   "recall": 0.955,
+   "fp": 0,
+   "fp_per_case": 0.0,
+   "mean_tok": 28121
+  },
+  "reference": {
+   "n": 28,
+   "cv": 0.75,
+   "recall": 1.0,
+   "fp": 0,
+   "fp_per_case": 0.0,
+   "mean_tok": 11479
+  },
+  "cases": 10
+ },
+ "gpt-6-luna light vs baseline": {
+  "candidate": {
+   "n": 28,
+   "cv": 0.643,
+   "recall": 0.955,
+   "fp": 0,
+   "fp_per_case": 0.0,
+   "mean_tok": 28121
+  },
+  "reference": {
+   "n": 28,
+   "cv": 0.786,
+   "recall": 1.0,
+   "fp": 0,
+   "fp_per_case": 0.0,
+   "mean_tok": 11392
+  },
+  "cases": 10
+ },
+ "gpt-6-luna default vs comparison": {
+  "candidate": {
+   "n": 27,
+   "cv": 0.704,
+   "recall": 1.0,
+   "fp": 0,
+   "fp_per_case": 0.0,
+   "mean_tok": 33309
+  },
+  "reference": {
+   "n": 27,
+   "cv": 0.741,
+   "recall": 1.0,
+   "fp": 0,
+   "fp_per_case": 0.0,
+   "mean_tok": 11478
+  },
+  "cases": 9
+ },
+ "gpt-6-luna default vs baseline": {
+  "candidate": {
+   "n": 27,
+   "cv": 0.704,
+   "recall": 1.0,
+   "fp": 0,
+   "fp_per_case": 0.0,
+   "mean_tok": 33309
+  },
+  "reference": {
+   "n": 27,
+   "cv": 0.778,
+   "recall": 1.0,
+   "fp": 0,
+   "fp_per_case": 0.0,
+   "mean_tok": 11392
+  },
+  "cases": 9
+ },
+ "gpt-6-luna heavy vs comparison": {
+  "candidate": {
+   "n": 32,
+   "cv": 0.719,
+   "recall": 1.0,
+   "fp": 1,
+   "fp_per_case": 0.031,
+   "mean_tok": 36404
+  },
+  "reference": {
+   "n": 32,
+   "cv": 0.719,
+   "recall": 0.962,
+   "fp": 0,
+   "fp_per_case": 0.0,
+   "mean_tok": 11475
+  },
+  "cases": 11
+ },
+ "gpt-6-luna heavy vs baseline": {
+  "candidate": {
+   "n": 32,
+   "cv": 0.719,
+   "recall": 1.0,
+   "fp": 1,
+   "fp_per_case": 0.031,
+   "mean_tok": 36404
+  },
+  "reference": {
+   "n": 32,
+   "cv": 0.75,
+   "recall": 1.0,
+   "fp": 0,
+   "fp_per_case": 0.0,
+   "mean_tok": 11389
+  },
+  "cases": 11
+ },
+ "gpt-6-luna multiagent vs comparison": {
+  "candidate": {
+   "n": 30,
+   "cv": 0.8,
+   "recall": 1.0,
+   "fp": 0,
+   "fp_per_case": 0.0,
+   "mean_tok": 183183
+  },
+  "reference": {
+   "n": 30,
+   "cv": 0.8,
+   "recall": 0.952,
+   "fp": 0,
+   "fp_per_case": 0.0,
+   "mean_tok": 11437
+  },
+  "cases": 30
+ },
+ "gpt-6-luna multiagent vs baseline": {
+  "candidate": {
+   "n": 30,
+   "cv": 0.8,
+   "recall": 1.0,
+   "fp": 0,
+   "fp_per_case": 0.0,
+   "mean_tok": 183183
+  },
+  "reference": {
+   "n": 30,
+   "cv": 0.8,
+   "recall": 1.0,
+   "fp": 1,
+   "fp_per_case": 0.033,
+   "mean_tok": 11354
+  },
+  "cases": 30
+ },
+ "gpt-5.6-luna default vs comparison": {
+  "candidate": {
+   "n": 14,
+   "cv": 0.714,
+   "recall": 1.0,
+   "fp": 0,
+   "fp_per_case": 0.0,
+   "mean_tok": 76568
+  },
+  "reference": {
+   "n": 14,
+   "cv": 0.786,
+   "recall": 1.0,
+   "fp": 0,
+   "fp_per_case": 0.0,
+   "mean_tok": 10118
+  },
+  "cases": 14
+ },
+ "gpt-5.6-luna default vs baseline": {
+  "candidate": {
+   "n": 14,
+   "cv": 0.714,
+   "recall": 1.0,
+   "fp": 0,
+   "fp_per_case": 0.0,
+   "mean_tok": 76568
+  },
+  "reference": {
+   "n": 14,
+   "cv": 0.786,
+   "recall": 1.0,
+   "fp": 1,
+   "fp_per_case": 0.071,
+   "mean_tok": 9964
+  },
+  "cases": 14
+ }
+}

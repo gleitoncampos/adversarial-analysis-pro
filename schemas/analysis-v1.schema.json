@@ -115,7 +115,7 @@
           "type": "array",
           "items": {
             "type": "string",
-            "pattern": "^E[1-9][0-9]*$"
+            "pattern": "^E[1-9][0-9]*(?![\\s\\S])"
           },
           "uniqueItems": true
         }
@@ -133,7 +133,7 @@
       "properties": {
         "id": {
           "type": "string",
-          "pattern": "^C[1-9][0-9]*$"
+          "pattern": "^C[1-9][0-9]*(?![\\s\\S])"
         },
         "statement": {
           "type": "string",
@@ -147,7 +147,7 @@
           "type": "array",
           "items": {
             "type": "string",
-            "pattern": "^E[1-9][0-9]*$"
+            "pattern": "^E[1-9][0-9]*(?![\\s\\S])"
           },
           "uniqueItems": true
         }
@@ -165,7 +165,7 @@
       "properties": {
         "id": {
           "type": "string",
-          "pattern": "^A[1-9][0-9]*$"
+          "pattern": "^A[1-9][0-9]*(?![\\s\\S])"
         },
         "statement": {
           "type": "string",
@@ -179,7 +179,7 @@
           "type": "array",
           "items": {
             "type": "string",
-            "pattern": "^E[1-9][0-9]*$"
+            "pattern": "^E[1-9][0-9]*(?![\\s\\S])"
           },
           "uniqueItems": true
         }
@@ -197,7 +197,7 @@
       "properties": {
         "id": {
           "type": "string",
-          "pattern": "^E[1-9][0-9]*$"
+          "pattern": "^E[1-9][0-9]*(?![\\s\\S])"
         },
         "source": {
           "type": "string",
@@ -233,7 +233,7 @@
       "properties": {
         "id": {
           "type": "string",
-          "pattern": "^H[1-9][0-9]*$"
+          "pattern": "^H[1-9][0-9]*(?![\\s\\S])"
         },
         "statement": {
           "type": "string",
@@ -247,7 +247,7 @@
           "type": "array",
           "items": {
             "type": "string",
-            "pattern": "^E[1-9][0-9]*$"
+            "pattern": "^E[1-9][0-9]*(?![\\s\\S])"
           },
           "uniqueItems": true
         }
@@ -265,7 +265,7 @@
       "properties": {
         "id": {
           "type": "string",
-          "pattern": "^O[1-9][0-9]*$"
+          "pattern": "^O[1-9][0-9]*(?![\\s\\S])"
         },
         "location": {
           "type": "string",
@@ -309,7 +309,7 @@
           "type": "array",
           "items": {
             "type": "string",
-            "pattern": "^E[1-9][0-9]*$"
+            "pattern": "^E[1-9][0-9]*(?![\\s\\S])"
           },
           "uniqueItems": true
         },
@@ -340,7 +340,7 @@
             "properties": {
               "id": {
                 "type": "string",
-                "pattern": "^[CAEHOG][1-9][0-9]*$"
+                "pattern": "^[CAEHOG][1-9][0-9]*(?![\\s\\S])"
               },
               "label": {
                 "type": "string",
@@ -361,11 +361,11 @@
             "properties": {
               "source": {
                 "type": "string",
-                "pattern": "^[CAEHOG][1-9][0-9]*$"
+                "pattern": "^[CAEHOG][1-9][0-9]*(?![\\s\\S])"
               },
               "target": {
                 "type": "string",
-                "pattern": "^[CAEHOG][1-9][0-9]*$"
+                "pattern": "^[CAEHOG][1-9][0-9]*(?![\\s\\S])"
               },
               "relation": {
                 "enum": [
@@ -539,7 +539,7 @@
       "properties": {
         "objection_id": {
           "type": "string",
-          "pattern": "^O[1-9][0-9]*$"
+          "pattern": "^O[1-9][0-9]*(?![\\s\\S])"
         },
         "disposition": {
           "enum": [
@@ -554,7 +554,7 @@
           "anyOf": [
             {
               "type": "string",
-              "pattern": "^O[1-9][0-9]*$"
+              "pattern": "^O[1-9][0-9]*(?![\\s\\S])"
             },
             {
               "type": "null"
@@ -569,7 +569,7 @@
           "type": "array",
           "items": {
             "type": "string",
-            "pattern": "^E[1-9][0-9]*$"
+            "pattern": "^E[1-9][0-9]*(?![\\s\\S])"
           },
           "uniqueItems": true
         }
@@ -738,7 +738,7 @@
             "properties": {
               "id": {
                 "type": "string",
-                "pattern": "^O[1-9][0-9]*$"
+                "pattern": "^O[1-9][0-9]*(?![\\s\\S])"
               },
               "statement": {
                 "type": "string",
@@ -752,7 +752,7 @@
                 "type": "array",
                 "items": {
                   "type": "string",
-                  "pattern": "^E[1-9][0-9]*$"
+                  "pattern": "^E[1-9][0-9]*(?![\\s\\S])"
                 },
                 "uniqueItems": true
               }

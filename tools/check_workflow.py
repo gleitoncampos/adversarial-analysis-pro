@@ -23,7 +23,7 @@ class RunOutcome:
     confirmed_hard_violation: bool = False
 
 
-def check_trace(phases, profile, outcome, *, authorized_rounds=None, previous_rounds=0):
+def check_trace(phases, profile, outcome, *, authorized_rounds=None, previous_rounds=0, interrupted_round=False):
     """Return total rounds consumed or raise ValueError for an invalid trace."""
     if not phases or phases[0] != "scope" or phases[-1] != "conclude":
         raise ValueError("Trace must start at scope and end at conclude")
@@ -46,6 +46,8 @@ def check_trace(phases, profile, outcome, *, authorized_rounds=None, previous_ro
         limit = min(limit, authorized_rounds)
     if type(previous_rounds) is not int or not 0 <= previous_rounds <= limit:
         raise ValueError("Previous rounds must be a nonnegative integer within the limit")
+    if type(interrupted_round) is not bool:
+        raise ValueError("Interrupted round must be a boolean")
     for current, following in zip(phases, phases[1:]):
         if following == "conclude":
             allowed = current in NEXT_PHASE and (current == "gate" or outcome.status != "complete")
@@ -53,7 +55,9 @@ def check_trace(phases, profile, outcome, *, authorized_rounds=None, previous_ro
             allowed = NEXT_PHASE.get(current) == following
         if not allowed:
             raise ValueError(f"Invalid transition: {current} -> {following}")
-    rounds = previous_rounds + phases.count("contest")
+    contests = phases.count("contest")
+    # The first replayed contest is the interrupted round; it stays charged even if the run stops earlier.
+    rounds = previous_rounds + (max(contests, 1) if interrupted_round else contests)
     if rounds > limit:
         raise ValueError(f"Round limit exceeded: {rounds} > {limit}")
     return rounds

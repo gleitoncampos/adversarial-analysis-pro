@@ -42,7 +42,8 @@ method makes the retry useful and the effort remains inside the caps.
 For a resumed run, use the saved target revision, scope and accounting.
 A resumed run always starts again at scope. If a round was interrupted,
 its replayed `contest` is that same round: the saved count excludes it,
-so the replay charges it once. If the target changed, re-evaluate
+so the replay charges it once. The interrupted round stays charged if the
+resumed run stops before `contest`. If the target changed, re-evaluate
 findings that depend on changed inputs. Reusing results within the same
 authorized review preserves previous round consumption. If there is no
 trustworthy record of consumed rounds, report the limitation and request a

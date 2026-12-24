@@ -26,6 +26,16 @@ class WorkflowTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Round limit exceeded"):
             check_trace(START + ROUND + END, "light", COMPLETE, previous_rounds=1)
 
+    def test_replayed_interrupted_round_is_charged_once(self):
+        self.assertEqual(check_trace(START + ROUND + END, "light", COMPLETE, interrupted_round=True), 1)
+        with self.assertRaisesRegex(ValueError, "Round limit exceeded"):
+            check_trace(START + ROUND * 2 + END, "light", COMPLETE, interrupted_round=True)
+
+    def test_interrupted_round_stays_charged_on_exit_before_contest(self):
+        self.assertEqual(check_trace(START + END, "light", PARTIAL, interrupted_round=True), 1)
+        with self.assertRaisesRegex(ValueError, "Round limit exceeded"):
+            check_trace(START + END, "light", PARTIAL, previous_rounds=1, interrupted_round=True)
+
     def test_lower_authorized_cap(self):
         with self.assertRaisesRegex(ValueError, "Round limit exceeded"):
             check_trace(START + ROUND + END, "heavy", COMPLETE, authorized_rounds=0)

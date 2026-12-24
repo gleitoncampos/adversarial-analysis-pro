@@ -22,6 +22,13 @@ evidence supports inside the given scope. The example
 [partial ledger](../templates/examples/partial-ledger.json) and
 [partial report](../templates/examples/partial-report.json) show a partial
 execution with a verified constraint violation and an adverse verdict.
+Complete and partial ledgers require the target, actual runtime and
+verdict. A blocked report can omit the target or verdict when a
+prerequisite prevents determining them. Close terminal records in the
+conclude phase and record a reason for partial or blocked outcomes.
+Number consumed rounds from 1 within the profile cap. Graph nodes using
+C, A, E, H or O IDs must identify ledger records. Use G IDs for additional
+nodes.
 
 ## Manual and optional validation
 

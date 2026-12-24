@@ -15,7 +15,7 @@ def inventory_index(units):
 def inspection_plan(units):
     """Return pending critical units and their transitive dependencies once."""
     index = inventory_index(units)
-    pending = [unit["unit"] for unit in reversed(units) if unit["criticality"] == "critical"]
+    pending = [unit["unit"] for unit in reversed(units) if unit["criticality"] == "critical" and unit["in_scope"]]
     seen = set()
     plan = []
     while pending:

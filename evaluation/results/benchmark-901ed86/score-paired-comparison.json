@@ -1,0 +1,112 @@
+[
+  {
+    "split": "calibration",
+    "model": "gpt-5.6-luna",
+    "selected_model": "gpt-5.6-luna",
+    "host": "codex-cli 0.178.0",
+    "runtime": "native",
+    "arm": "default",
+    "skill_revision": "901ed86b7040003c7c5b1c5ddd467e0f8d6ea605",
+    "comparator": "comparison",
+    "matched": 0,
+    "unmatched": 6,
+    "candidate": {
+      "attempted": 0,
+      "failed": 0,
+      "scored": 0,
+      "unscored": 0,
+      "correct_verdict_rate": null,
+      "precision": null,
+      "recall": null,
+      "false_positives": 0,
+      "scores": {
+        "severity": null,
+        "confidence": null,
+        "traceability": null,
+        "coverage": null
+      },
+      "verdict_consistency": null,
+      "successful_latency_mean": null,
+      "token_rows": 0,
+      "valid_findings_per_1000_tokens": null,
+      "measured_cost": []
+    },
+    "reference": {
+      "attempted": 0,
+      "failed": 0,
+      "scored": 0,
+      "unscored": 0,
+      "correct_verdict_rate": null,
+      "precision": null,
+      "recall": null,
+      "false_positives": 0,
+      "scores": {
+        "severity": null,
+        "confidence": null,
+        "traceability": null,
+        "coverage": null
+      },
+      "verdict_consistency": null,
+      "successful_latency_mean": null,
+      "token_rows": 0,
+      "valid_findings_per_1000_tokens": null,
+      "measured_cost": []
+    },
+    "comparison_basis": "observational"
+  },
+  {
+    "split": "calibration",
+    "model": "gpt-6-luna",
+    "selected_model": "gpt-6-luna",
+    "host": "codex-cli 0.178.0",
+    "runtime": "native",
+    "arm": "default",
+    "skill_revision": "901ed86b7040003c7c5b1c5ddd467e0f8d6ea605",
+    "comparator": "comparison",
+    "matched": 30,
+    "unmatched": 0,
+    "candidate": {
+      "attempted": 30,
+      "failed": 0,
+      "scored": 30,
+      "unscored": 0,
+      "correct_verdict_rate": 0.5666666666666667,
+      "precision": 0.6333333333333333,
+      "recall": 0.9047619047619048,
+      "false_positives": 11,
+      "scores": {
+        "severity": 0.5555555555555556,
+        "confidence": 0.5,
+        "traceability": 0.7384615384615385,
+        "coverage": 0.7666666666666667
+      },
+      "verdict_consistency": null,
+      "successful_latency_mean": 22.5892,
+      "token_rows": 30,
+      "valid_findings_per_1000_tokens": 0.014837444086263338,
+      "measured_cost": []
+    },
+    "reference": {
+      "attempted": 30,
+      "failed": 0,
+      "scored": 30,
+      "unscored": 0,
+      "correct_verdict_rate": 0.6,
+      "precision": 0.782608695652174,
+      "recall": 0.8571428571428571,
+      "false_positives": 5,
+      "scores": {
+        "severity": 0.6363636363636364,
+        "confidence": 0.5666666666666667,
+        "traceability": 0.7384615384615385,
+        "coverage": 0.6666666666666666
+      },
+      "verdict_consistency": null,
+      "successful_latency_mean": 6.9992,
+      "token_rows": 30,
+      "valid_findings_per_1000_tokens": 0.02547615644058465,
+      "measured_cost": []
+    },
+    "comparison_basis": "observational"
+  }
+]

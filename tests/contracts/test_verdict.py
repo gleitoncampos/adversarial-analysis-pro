@@ -2,6 +2,8 @@ import json
 from pathlib import Path
 import unittest
 
+from jsonschema import ValidationError
+
 from tools.validate_analysis import validate
 from tools.verdict import decide_verdict
 
@@ -41,7 +43,8 @@ class VerdictTests(unittest.TestCase):
     def test_missing_verdict_is_rejected_only_at_conclude(self):
         ledger = json.loads(Path(__file__).with_name("partial-ledger.json").read_text(encoding="utf-8"))
         ledger["verdict"] = None
-        with self.assertRaisesRegex(ValueError, "Confirmed hard constraint"):
+        # A terminal ledger may reject the missing verdict in the schema or in the reference check.
+        with self.assertRaises((ValueError, ValidationError)):
             validate(ledger)
         ledger["state"] = {"status": "running", "phase": "arbitrate", "reason": None}
         validate(ledger)

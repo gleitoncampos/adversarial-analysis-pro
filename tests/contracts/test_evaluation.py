@@ -90,6 +90,8 @@ class EvaluationTests(unittest.TestCase):
             usage("thread", 400),
         ]
         record, session = self.run_scripted(script, token_ceiling=100)
+        thread = next(params for method, params in session.sent if method == "thread/start")
+        self.assertIs(thread["ephemeral"], True)
         self.assertEqual(record["status"], "budget_exceeded")
         self.assertEqual(record["answer"], "Partial")
         self.assertEqual(record["token_usage"]["totalTokens"], 150)
@@ -144,7 +146,10 @@ class EvaluationTests(unittest.TestCase):
         record, session = self.run_scripted(script, arm="multiagent", token_ceiling=100)
         self.assertEqual(record["runtime"], "multiagent")
         self.assertIn("Default Multiagent", record["prompt"])
+        self.assertIn("spawn the initial critics and the arbiter as separate agents", record["prompt"])
         self.assertNotIn("delegate", record["prompt"])
+        thread = next(params for method, params in session.sent if method == "thread/start")
+        self.assertIs(thread["ephemeral"], False)
         self.assertIsNotNone(record["skill_archive_sha256"])
         self.assertEqual([agent["id"] for agent in record["agents"]], ["call-1", "call-2"])
         self.assertEqual(record["agents"][0]["agentThreadId"], "child")

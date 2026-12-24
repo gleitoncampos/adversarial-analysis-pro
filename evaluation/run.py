@@ -34,6 +34,7 @@ TASK = (
 )
 COMMON = TASK + "Do not edit files, delegate work or contact external sources."
 MULTIAGENT = TASK + "Do not edit files or contact external sources."
+SPAWN = " Use the sub-agent tool: spawn the initial critics and the arbiter as separate agents."
 AGENT_FIELDS = {
     "collabAgentToolCall": ("type", "id", "tool", "status", "senderThreadId", "receiverThreadIds"),
     "subAgentActivity": ("type", "id", "kind", "agentThreadId", "agentPath", "model", "reasoningEffort"),
@@ -163,7 +164,9 @@ def run_case(case, arm, model, package, revision, host, timeout, token_ceiling=N
             session = CodexSession(cwd, timeout, environment)
             record["skill_discovered"] = discover_skill(session, cwd, skill_path)
             session.send("thread/start", {
-                "cwd": str(cwd), "model": model, "ephemeral": True,
+                "cwd": str(cwd), "model": model,
+                # Sub-agents that fork the parent context need its rollout; ephemeral threads have none.
+                "ephemeral": arm != "multiagent",
                 "approvalPolicy": "never", "sandbox": "read-only",
             }, 3)
             thread = session.response(3)
@@ -171,7 +174,7 @@ def run_case(case, arm, model, package, revision, host, timeout, token_ceiling=N
             record["selected_model"] = thread.get("model")
             prompt = COMMON
             if arm == "multiagent":
-                prompt = MULTIAGENT + " Apply Adversarial Analysis Pro in Default Multiagent."
+                prompt = MULTIAGENT + " Apply Adversarial Analysis Pro in Default Multiagent." + SPAWN
             elif arm in ARMS[2:]:
                 prompt += f" Apply Adversarial Analysis Pro in {arm.title()} Native."
             elif arm == "comparison":

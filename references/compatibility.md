@@ -17,7 +17,8 @@ Raw answers for `ed1dc9e` are in `evaluation/results/`.
 | Codex CLI app-server | 0.172.0-alpha.2 | `853795d`, `.agents/skills/adversarial-analysis-pro/` | as above | n/a | `skills/list` discovers the pinned skill | Not reached | CLI proxy returned HTTP 403 and the app-server probe timed out. |
 | Codex managed collaboration | Exact backend build unavailable | `853795d` and `bf7a93e`, skill read manually in fresh threads | n/a | GPT-6.2 Sol | Manual reading only | Valid in 4 of 4 for `bf7a93e` | Native loader untested on this path. |
 | ChatGPT web | Untested | Untested | n/a | n/a | Untested | Untested | No run recorded. |
-| Multiagent runtime | Untested on every host | n/a | n/a | n/a | Untested | Untested | No real delegated agents or agent IDs recorded. |
+| Multiagent runtime, Codex CLI app-server | 0.178.0 | `92740be`, `.agents/skills/adversarial-analysis-pro/` | `python3 -m evaluation.run --arm multiagent` (persistent thread) | gpt-6-luna | 3 sub-agents (2 critics, arbiter) in 6 of 6 runs, from `subAgentActivity` items | Schema-invalid in 2, missing in 4 | Ephemeral threads cannot spawn (0 of 9). Source repository: `evaluation/results/multiagent-92740be/`. |
+| Multiagent runtime, Claude Code | 2.1.358 | `92740be`, `.claude/skills/adversarial-analysis-pro/` | as the Claude Code row, adding `Agent,Task` to `--allowed-tools` | claude-sonnet-5-6 (2), claude-haiku-5-5 (1) | 3 `Agent` calls per run with host agent IDs | Valid (sonnet, 2 of 2), schema-invalid (haiku) | Three runs only. |
 
 Ledger compliance depends on the model more than on the host. Before
 `222d9c7`, the only valid live ledgers came from claude-sonnet-5-6 and

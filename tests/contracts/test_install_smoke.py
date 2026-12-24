@@ -41,3 +41,9 @@ class InstallSmokeTests(unittest.TestCase):
         example = json.loads((ROOT / "templates/examples/partial-ledger.json").read_text(encoding="utf-8"))
         with self.assertRaisesRegex(ValueError, "clean schedule"):
             validate_delivered_ledger(f"```json\n{json.dumps(example)}\n```")
+
+    def test_skill_tells_multiagent_runs_to_spawn_real_agents(self):
+        text = (ROOT / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("spawn the initial critics of step 4 and the arbiter of step 6 as separate sub-agents", text)
+        self.assertIn("record the agent IDs the host returns", text)
+        self.assertIn("report the blocker instead of running native under a multiagent label", text)

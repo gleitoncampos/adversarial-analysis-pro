@@ -20,6 +20,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(ROOT))
 
 from evaluation.records import case_definition_digest
+from evaluation.run_plan import plan_workload, select_cases
 from tools.package_skill import build_package, verify_package
 
 SKILL_NAME = "adversarial-analysis-pro"
@@ -197,6 +198,10 @@ def run_case(case, arm, model, package, revision, host, timeout):
     return record
 
 
+def codex_version():
+    return subprocess.check_output(["codex", "--version"], text=True).strip()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", required=True, action="append")
@@ -208,29 +213,48 @@ def main():
     parser.add_argument("--case", action="append")
     parser.add_argument("--repetitions", type=int, default=1)
     parser.add_argument("--timeout", type=int, default=120)
-    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--plan-only", action="store_true", help="Print the workload without launching Codex")
+    parser.add_argument("--max-attempts", type=int, help="Reject plans with more attempts than this cap")
+    parser.add_argument("--stop-on-failure", action="store_true", help="Stop after retaining the first failure")
     args = parser.parse_args()
-    if args.repetitions < 1 or args.timeout < 1:
-        parser.error("Repetitions and timeout must be positive")
-    cases = [case for case in json.loads(args.cases.read_text(encoding="utf-8"))
-             if case["split"] == args.split and (not args.case or case["id"] in args.case)]
-    if not cases or (args.case and set(args.case) != {case["id"] for case in cases}):
-        parser.error("Case selection does not match the chosen split")
-    host = subprocess.check_output(["codex", "--version"], text=True).strip()
-    failed = False
-    batch_id = str(uuid4())
+    if not args.plan_only and args.output is None:
+        parser.error("--output is required for an evaluation")
+    arms = args.arm or ARMS
+    try:
+        cases = select_cases(json.loads(args.cases.read_text(encoding="utf-8")), args.split, args.case)
+        plan = plan_workload(cases, args.model, arms, args.repetitions, args.max_attempts, timeout_seconds=args.timeout)
+    except (OSError, ValueError) as error:
+        parser.error(str(error))
     pinned_revision, package = build_package(args.skill_source, args.revision)
     verify_package(package)
+    plan.update(
+        split=args.split, skill_revision=pinned_revision,
+        skill_archive_sha256=sha256(package).hexdigest(), stop_on_failure=args.stop_on_failure,
+    )
+    plan_id = case_definition_digest(plan)
+    if args.plan_only:
+        print(json.dumps(dict(plan_id=plan_id, **plan), indent=2))
+        return
+    host = codex_version()
+    failed = False
+    batch_id = str(uuid4())
+    ordinal = 0
     with args.output.open("x", encoding="utf-8") as results:
         for case in cases:
             for model in args.model:
-                for arm in args.arm or ARMS:
+                for arm in arms:
                     for attempt in range(1, args.repetitions + 1):
+                        ordinal += 1
                         row = run_case(case, arm, model, package, pinned_revision, host, args.timeout)
-                        row.update(repetition=attempt, split=args.split, batch_id=batch_id, run_id=str(uuid4()))
+                        row.update(repetition=attempt, split=args.split, batch_id=batch_id, run_id=str(uuid4()),
+                                   plan_id=plan_id, ordinal=ordinal, planned_attempts=plan["planned_attempts"])
                         results.write(json.dumps(row, ensure_ascii=False) + "\n")
                         results.flush()
-                        failed |= row["status"] != "completed"
+                        if row["status"] != "completed":
+                            failed = True
+                            if args.stop_on_failure:
+                                raise SystemExit(1)
     raise SystemExit(1 if failed else 0)
 
 

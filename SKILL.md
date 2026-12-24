@@ -13,6 +13,7 @@ metadata:
 Defaults: default, auto runtime, inferred domain. Reject repeated/conflicting options. Read the selected profile in `profiles/` and `references/methods.md`; consult `references/evidence-and-runtime.md` and `references/domains.md` as applicable. The profile sets effort, not truth standards. Do not escalate silently. Explicit analysis is read-only unless the user separately authorizes modifications. Do not run intrusive tests or send private inputs to external services without authorization.
 
 ## Procedure
+Use `references/workflow.md` for phase transitions, round accounting, recovery and execution status.
 1. Freeze target/version, decision, constraints, success criteria and authorized scope. Separate explicit requirements from inferred preferences. If the target is an open question, compare credible alternatives instead of inventing a thesis to attack. Record assumptions and material ambiguity. Discover actual tools, isolation and budgets; if unavailable disclose. Do not pretend to delegate.
 2. Decompose into claims C, assumptions A and dependencies. Identify the load-bearing assumptions: which failure would change the decision? Distinguish factual claims, forecasts, preferences and normative judgments. Define falsifiers before investigation where feasible.
 3. Build the strongest defensible interpretation of the target, including conditions under which it works, benefits, evidence and tradeoffs. Build the strongest credible alternative too. Do not invent support.

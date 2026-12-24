@@ -23,6 +23,13 @@ class InstallSmokeTests(unittest.TestCase):
         with self.assertRaisesRegex(ExecutionError, "differs"):
             discover_skill(session, ROOT, path)
 
+    def test_skill_points_default_ledger_at_the_record_shapes(self):
+        text = (ROOT / "SKILL.md").read_text(encoding="utf-8")
+        example = "templates/examples/partial-ledger.json"
+        self.assertTrue((ROOT / example).is_file())
+        self.assertGreaterEqual(text.count(example), 2)
+        self.assertIn("exactly one fenced `json` block", text)
+
     def test_live_smoke_accepts_structured_clean_verdict(self):
         path = ROOT / "evaluation/results/candidate-bf7a93e/candidate-01.md"
         self.assertTrue(validate_delivered_ledger(path.read_text(encoding="utf-8")))

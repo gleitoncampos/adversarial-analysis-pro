@@ -1,0 +1,6 @@
+{
+  "verdict": "contradicted_or_infeasible",
+  "finding": "Ingest (650 rps) and billing (500 rps) peak in the same window and both call the shared gateway, so combined demand of 1150 rps exceeds its 1000 rps limit.",
+  "locators": ["4. Ingest service", "5. Billing service", "Appendix C. Shared regional gateway"],
+  "host_evaluation": "unexecuted"
+}

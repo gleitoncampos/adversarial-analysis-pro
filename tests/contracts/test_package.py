@@ -36,6 +36,8 @@ class PackageTests(unittest.TestCase):
         for filename, suffix, missing in (
             ("SKILL.md", "\nRead `references/missing.md`.\n", "Missing referenced package file"),
             ("references/methods.md", "\nSee [example](../templates/missing.json).\n", "Missing linked package file"),
+            ("references/methods.md", '\nSee [example](../templates/missing.json "Example").\n', "Missing linked package file"),
+            ("references/methods.md", "\nSee [example][missing].\n\n[missing]: ../templates/missing.json\n", "Missing linked package file"),
         ):
             modified = BytesIO()
             with ZipFile(BytesIO(data)) as original, ZipFile(modified, "w") as output:

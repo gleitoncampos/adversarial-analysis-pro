@@ -34,8 +34,8 @@ that comparison as observational unless the harness actually enforces
 equivalent resource limits. A timeout is not a token or cost cap. Use the
 same measured host, model revision and runtime across arms. The
 `multiagent` arm installs the same skill, requests Default Multiagent and
-asks for the critics and arbiter to run as sub-agents (without that request,
-gpt-6-luna spawned agents in 1 of 16 probe turns), while still forbidding file edits and external
+asks for the critics and arbiter to run as sub-agents on a persistent
+thread (Codex cannot spawn them from ephemeral threads), while still forbidding file edits and external
 sources. Its rows record runtime `multiagent` and an `agents` list built
 only from protocol `subAgentActivity` and `collabAgentToolCall` items,
 never from answer text. Sub-agent usage is kept in `agent_token_usage`

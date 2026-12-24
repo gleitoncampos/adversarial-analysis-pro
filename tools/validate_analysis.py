@@ -6,6 +6,7 @@ from pathlib import Path
 from jsonschema import Draft202012Validator, ValidationError
 
 SCHEMA = Path(__file__).resolve().parents[1] / "schemas" / "analysis-v1.schema.json"
+NODE_COLLECTIONS = {"C": "claims", "A": "assumptions", "E": "evidence", "H": "hypotheses", "O": "objections"}
 
 
 def index_ids(records, field="id"):
@@ -56,14 +57,25 @@ def check_references(document):
                 require_ids([duplicate], objections, identifier)
             elif duplicate is not None:
                 raise ValueError(f"{identifier}: duplicate_of requires duplicate disposition")
+        duplicates = {record["objection_id"]: record["duplicate_of"] for record in document["arbitration"]}
+        for identifier in duplicates:
+            seen = set()
+            while identifier is not None:
+                if identifier in seen:
+                    raise ValueError(f"{identifier}: duplicate_of chain does not reach an original")
+                seen.add(identifier)
+                identifier = duplicates.get(identifier)
         nodes = index_ids(document["graph"]["nodes"])
+        for node in nodes:
+            if node[0] != "G":
+                require_ids([node], index_ids(document[NODE_COLLECTIONS[node[0]]]), "graph node")
         for edge in document["graph"]["edges"]:
             require_ids([edge["source"], edge["target"]], nodes, "graph edge")
 
 
 def validate(document):
     schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
-    if isinstance(document, dict) and document.get("kind") in {"ledger", "report"}:
+    if isinstance(document, dict) and isinstance(document.get("kind"), str) and document["kind"] in {"ledger", "report"}:
         # Select the branch to report the failing field instead of a generic oneOf error.
         schema["$ref"] = f"#/$defs/{document['kind']}"
         del schema["oneOf"]
@@ -71,12 +83,16 @@ def validate(document):
     check_references(document)
 
 
+def reject_constant(name):
+    raise ValueError(f"Non-JSON numeric constant: {name}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("document", type=Path)
     args = parser.parse_args()
     try:
-        validate(json.loads(args.document.read_text(encoding="utf-8")))
+        validate(json.loads(args.document.read_text(encoding="utf-8"), parse_constant=reject_constant))
     except ValidationError as error:
         path = ".".join(str(part) for part in error.absolute_path) or "$"
         parser.exit(1, f"{path}: {error.message}\n")

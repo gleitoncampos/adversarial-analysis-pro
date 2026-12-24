@@ -11,8 +11,9 @@ or release, so changes before that merge keep the version.
 
 Use stable IDs within a document. Prefix claims with C, assumptions with A,
 evidence with E, hypotheses with H and objections with O. Graph nodes use
-these IDs or a G ID for additional nodes. An edge must refer to declared
-graph nodes. Evidence references resolve in the same document. Include the
+these IDs, which must resolve to a record in the ledger, or a G ID for
+additional nodes. An edge must refer to declared graph nodes. A duplicate
+objection points through `duplicate_of` to a chain that ends at an original. Evidence references resolve in the same document. Include the
 referenced evidence when exporting a report. An empty evidence list is
 appropriate for an unverified item, with its uncertainty explained.
 

@@ -41,6 +41,12 @@ class LedgerStateTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "contradicted_or_infeasible verdict"):
             validate(self.ledger)
 
+    def test_running_ledger_at_conclude_needs_a_verdict_for_a_hard_violation(self):
+        self.ledger["state"].update(status="running", phase="conclude", reason=None)
+        self.ledger["verdict"] = None
+        with self.assertRaisesRegex(ValueError, "contradicted_or_infeasible verdict"):
+            validate(self.ledger)
+
     def test_blocked_ledger_with_a_confirmed_hard_violation_is_told_to_use_partial(self):
         self.ledger["state"].update(status="blocked")
         with self.assertRaisesRegex(ValueError, "use partial, not blocked"):

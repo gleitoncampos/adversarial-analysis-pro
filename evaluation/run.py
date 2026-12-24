@@ -103,6 +103,20 @@ class CodexSession:
         self.process.stdout.close()
 
 
+def discover_skill(session, cwd, expected):
+    session.send("initialize", {"clientInfo": {"name": "aap-eval", "version": "0.1"}}, 1)
+    session.response(1)
+    session.send("initialized")
+    session.send("skills/list", {"cwds": [str(cwd)], "forceReload": True}, 2)
+    data = session.response(2)["data"][0]
+    listed = [item for item in data["skills"] if item["name"] == SKILL_NAME]
+    if data["errors"] or len(listed) != int(expected is not None):
+        raise ExecutionError("Isolated skill discovery did not match the assigned arm")
+    if expected and (not listed[0]["enabled"] or Path(listed[0]["path"]).resolve() != expected.resolve()):
+        raise ExecutionError("Discovered skill is disabled or differs from the staged skill")
+    return expected is not None
+
+
 def run_case(case, arm, model, package, revision, host, timeout):
     started = monotonic()
     record = dict(
@@ -128,17 +142,7 @@ def run_case(case, arm, model, package, revision, host, timeout):
         try:
             skill_path = install_skill(package, cwd) if arm in ARMS[2:] else None
             session = CodexSession(cwd, timeout, environment)
-            session.send("initialize", {"clientInfo": {"name": "aap-eval", "version": "0.1"}}, 1)
-            session.response(1)
-            session.send("initialized")
-            session.send("skills/list", {"cwds": [str(cwd)], "forceReload": True}, 2)
-            data = session.response(2)["data"][0]
-            listed = [item for item in data["skills"] if item["name"] == SKILL_NAME and item["enabled"]]
-            record["skill_discovered"] = bool(listed)
-            if data["errors"] or bool(listed) != bool(skill_path):
-                raise ExecutionError("Isolated skill discovery did not match the assigned arm")
-            if skill_path and (len(listed) != 1 or Path(listed[0]["path"]).resolve() != skill_path.resolve()):
-                raise ExecutionError("Discovered skill differs from the staged skill")
+            record["skill_discovered"] = discover_skill(session, cwd, skill_path)
             session.send("thread/start", {
                 "cwd": str(cwd), "model": model, "ephemeral": True,
                 "approvalPolicy": "never", "sandbox": "read-only",

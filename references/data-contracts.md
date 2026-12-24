@@ -6,6 +6,9 @@ A ledger contains the working records and an execution state. A report
 contains the findings, evidence, execution state and verdict for delivery.
 The Markdown report remains available for readers.
 
+Version 1.0.0 is a draft until the first merge into `main`. It has no tag
+or release, so changes before that merge keep the version.
+
 Use stable IDs within a document. Prefix claims with C, assumptions with A,
 evidence with E, hypotheses with H and objections with O. Graph nodes use
 these IDs or a G ID for additional nodes. An edge must refer to declared

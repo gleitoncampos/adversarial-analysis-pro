@@ -82,9 +82,11 @@ def check_references(document):
             if record["hard_constraint_violation"] and record["id"] in accepted
         ]
         verdict = document["verdict"]
+        if hard_violations and status == "blocked":
+            raise ValueError("Confirmed hard constraint violation is a scoped finding; use partial, not blocked")
         if hard_violations and (
             verdict is not None and verdict["outcome"] != "contradicted_or_infeasible"
-            or status in STOP_STATUSES and (status == "blocked" or verdict is None)
+            or status in STOP_STATUSES and verdict is None
         ):
             raise ValueError("Confirmed hard constraint violation requires a contradicted_or_infeasible verdict")
         graph_records = evidence | objections

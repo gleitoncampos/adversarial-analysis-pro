@@ -86,7 +86,9 @@
       "rationale": "The stated minimum times add to 100 minutes.",
       "evidence_ids": [
         "E1"
-      ]
+      ],
+      "independent_review": false,
+      "dissent": []
     }
   ]
 }

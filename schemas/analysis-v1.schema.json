@@ -572,6 +572,16 @@
             "pattern": "^E[1-9][0-9]*(?![\\s\\S])"
           },
           "uniqueItems": true
+        },
+        "independent_review": {
+          "type": "boolean"
+        },
+        "dissent": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
         }
       },
       "required": [
@@ -579,7 +589,9 @@
         "disposition",
         "duplicate_of",
         "rationale",
-        "evidence_ids"
+        "evidence_ids",
+        "independent_review",
+        "dissent"
       ],
       "additionalProperties": false
     },

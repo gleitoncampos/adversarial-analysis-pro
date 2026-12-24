@@ -44,6 +44,12 @@ def check_references(document):
         for record in document["arbitration"]:
             identifier = record["objection_id"]
             require_ids([identifier], objections, "arbitration")
+            if record["independent_review"] and document["runtime"] != "multiagent":
+                raise ValueError(f"{identifier}: independent review requires Multiagent runtime")
+            if record["disposition"] == "accepted":
+                available = {entry["id"] for entry in document["evidence"] if entry["status"] == "verified"}
+                if not (available & set(record["evidence_ids"])):
+                    raise ValueError(f"{identifier}: accepted disposition needs verified evidence")
             duplicate = record["duplicate_of"]
             if record["disposition"] == "duplicate":
                 if duplicate is None or duplicate == identifier:

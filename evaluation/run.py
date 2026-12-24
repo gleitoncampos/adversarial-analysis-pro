@@ -164,7 +164,9 @@ def run_case(case, arm, model, package, revision, host, timeout, token_ceiling=N
             session = CodexSession(cwd, timeout, environment)
             record["skill_discovered"] = discover_skill(session, cwd, skill_path)
             session.send("thread/start", {
-                "cwd": str(cwd), "model": model, "ephemeral": True,
+                "cwd": str(cwd), "model": model,
+                # Sub-agents that fork the parent context need its rollout; ephemeral threads have none.
+                "ephemeral": arm != "multiagent",
                 "approvalPolicy": "never", "sandbox": "read-only",
             }, 3)
             thread = session.response(3)

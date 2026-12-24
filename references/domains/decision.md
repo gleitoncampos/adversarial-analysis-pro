@@ -1,6 +1,6 @@
 # Decision
 
-- Freeze the decision, hard constraints, criteria and status quo before comparing alternatives.
+- Follow the [alternatives and sensitivity protocol](../alternatives.md). Freeze the decision, hard constraints, criteria and status quo before comparing alternatives.
 - Identify the strongest viable alternative and the premise that could reverse the result.
 - Compare units and time horizons. Record missing inputs and use premortem when a plan's next failure mode matters.
 

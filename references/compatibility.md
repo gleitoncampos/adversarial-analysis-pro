@@ -31,3 +31,16 @@ publication.
 The optional Python validators and evaluation runner execute from the
 repository. They are excluded from the installed skill. Reviewers can
 follow the packaged Markdown instructions without them.
+
+
+## Deterministic checks on pull requests
+
+The repository workflow runs the contract suite and verifies the ZIP
+from the checked-out revision. It does not use model credentials or
+execute a behavioral review. Reproduce the contract suite locally with
+Python 3.12 and the source checkout:
+
+```sh
+python3 -m pip install -r requirements-validation.txt
+python3 -m unittest discover -s tests/contracts -v
+```

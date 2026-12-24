@@ -19,7 +19,14 @@
       ]
     }
   ],
-  "assumptions": [],
+  "assumptions": [
+    {
+      "id": "A1",
+      "statement": "The published route is the one used on delivery day.",
+      "falsifier": "A route change notice for the delivery day.",
+      "evidence_ids": []
+    }
+  ],
   "evidence": [
     {
       "id": "E1",
@@ -29,7 +36,14 @@
       "status": "verified"
     }
   ],
-  "hypotheses": [],
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "The cart could pass if tilted.",
+      "falsifier": "The cart's height exceeds the door width.",
+      "evidence_ids": []
+    }
+  ],
   "objections": [
     {
       "id": "O1",
@@ -46,8 +60,23 @@
     }
   ],
   "graph": {
-    "nodes": [],
-    "edges": []
+    "nodes": [
+      {
+        "id": "C1",
+        "label": "Cart fits route"
+      },
+      {
+        "id": "O1",
+        "label": "Cart wider than door"
+      }
+    ],
+    "edges": [
+      {
+        "source": "O1",
+        "target": "C1",
+        "relation": "contradicts"
+      }
+    ]
   },
   "coverage": [
     {
@@ -77,7 +106,18 @@
       "summary": "Compared the route width with the cart and checked the handling constraint."
     }
   ],
-  "usage": [],
+  "usage": [
+    {
+      "unit": "tokens",
+      "amount": null,
+      "status": "unknown",
+      "provider": "host",
+      "operation": "review",
+      "phase": "conclude",
+      "reserved": null,
+      "incident": false
+    }
+  ],
   "verdict": {
     "outcome": "contradicted_or_infeasible",
     "rationale": "The cart exceeds the available width on the specified route.",

@@ -62,6 +62,24 @@ def check_references(document):
                 require_ids([duplicate], objections, identifier)
             elif duplicate is not None:
                 raise ValueError(f"{identifier}: duplicate_of requires duplicate disposition")
+        accepted = {record["objection_id"] for record in document["arbitration"] if record["disposition"] == "accepted"}
+        hard_violations = [
+            record["id"] for record in document["objections"]
+            if record["hard_constraint_violation"] and record["id"] in accepted
+        ]
+        unproven = [
+            record["id"] for record in document["objections"]
+            if record["id"] in hard_violations
+            and record["kind"] in {"unverified_allegation", "plausible_risk"}
+        ]
+        if unproven:
+            raise ValueError(f"Hard constraint violation requires a proven objection kind: {unproven}")
+        verdict = document["verdict"]
+        if hard_violations and (
+            verdict["outcome"] != "contradicted_or_infeasible" if verdict is not None
+            else document["state"]["phase"] == "conclude"
+        ):
+            raise ValueError("Confirmed hard constraint violation requires a contradicted_or_infeasible verdict")
         duplicates = {record["objection_id"]: record["duplicate_of"] for record in document["arbitration"]}
         for identifier in duplicates:
             seen = set()

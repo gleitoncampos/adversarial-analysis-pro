@@ -34,7 +34,7 @@ def check_trace(phases, profile, outcome, *, authorized_rounds=None, previous_ro
     if outcome.status == "complete" and outcome.verdict not in VERDICTS:
         raise ValueError("Complete status requires a recognized verdict")
     if outcome.confirmed_hard_violation and (
-        outcome.status == "blocked" or outcome.verdict not in ADVERSE_VERDICTS
+        outcome.status == "blocked" or outcome.verdict != "contradicted_or_infeasible"
     ):
         raise ValueError("A confirmed hard violation requires a recorded adverse verdict")
     limit = ROUND_LIMITS.get(profile)

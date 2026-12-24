@@ -1,6 +1,9 @@
 """Optional reserve and reconcile checks for a single authorized run."""
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
+from fractions import Fraction
+
+PHASES = frozenset({"scope", "decompose", "contest", "verify", "arbitrate", "gate", "conclude"})
 
 
 class BudgetError(ValueError):
@@ -35,6 +38,9 @@ class RunBudget:
     def __init__(self, limits, *, phase_limits=None, max_depth=0):
         if type(max_depth) is not int or max_depth < 0:
             raise BudgetError("max_depth must be a nonnegative integer")
+        unknown = set(phase_limits or {}) - PHASES
+        if unknown:
+            raise BudgetError(f"unknown phase: {sorted(unknown)}")
         self._limits = amounts(limits)
         self._phase_limits = {
             phase: amounts(values) for phase, values in (phase_limits or {}).items()
@@ -49,15 +55,19 @@ class RunBudget:
         return tuple(self._incidents)
 
     def _committed(self, key, phase=None):
-        total = Decimal(0)
+        total = Fraction(0)
         for collection in (self._pending, self._settled):
             for operation_phase, charges in collection.values():
                 if phase is None or phase == operation_phase:
-                    total += charges.get(key) or 0
+                    total += Fraction(charges.get(key) or 0)
         return total
 
     def reserve(self, operation, phase, bounds, *, depth=0):
         """Admit an operation atomically or leave all reservations unchanged."""
+        if not isinstance(operation, str) or not operation:
+            raise BudgetError("operation must be a nonempty string")
+        if phase not in PHASES:
+            raise BudgetError(f"unknown phase: {phase}")
         if self._incidents:
             raise BudgetError("Review the budget incident before attempting further operations")
         if operation in self._pending or operation in self._settled:
@@ -70,7 +80,7 @@ class RunBudget:
                 bound = bounds.get(key)
                 if bound is None:
                     raise BudgetError(f"{key}: unknown upper bound under strict cap")
-                if self._committed(key, applicable_phase) + bound > cap:
+                if self._committed(key, applicable_phase) + Fraction(bound) > Fraction(cap):
                     raise BudgetError(f"{key}: authorized cap exceeded")
         self._pending[operation] = (phase, bounds)
 

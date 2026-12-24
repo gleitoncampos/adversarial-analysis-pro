@@ -18,6 +18,24 @@ and Multiagent separately. The current Codex runner submits a fixed
 single Native turn and enforces a local time limit. It does not implement
 an equal-token or equal-cost ceiling.
 
+## Frozen thresholds
+
+Chosen from the calibration run in
+`evaluation/results/benchmark-901ed86/`, before any evaluation-split run.
+The candidate is the Default arm. The reference is the simple-review
+comparator, paired by case on the same model, host and repetition. Each
+criterion is judged separately:
+
+1. Recall: the candidate gains at least 0.10 absolute.
+2. False positives: the candidate adds at most 0.10 per case (3 per 30
+   cases).
+3. Correct verdict rate: the candidate is at most 0.05 lower.
+
+Calibration result: criteria 1 and 2 both fail. The recall gain was 0.048,
+and the arm added 6 false positives (0.20 per case). Criterion 3 passes
+(0.033 lower). Revising the corpus, prompt or rubric requires a new
+calibration run and new thresholds.
+
 Keep the corpus split fixed. Preserve the separate small regression
 pilot for the v0.1.0 comparison and identify any cases promoted from
 calibration to a new evaluation corpus by revision. Do not put one

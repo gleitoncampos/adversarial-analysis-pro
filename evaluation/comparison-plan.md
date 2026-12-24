@@ -3,7 +3,7 @@
 Freeze the case revisions, grading rules, comparator instruction,
 thresholds and exclusions in a reviewable record before opening the
 held-out results. Use the calibration split to choose numeric thresholds.
-Record materially useful improvement in recall and the highest acceptable
+Record the materially useful improvement and the highest acceptable
 false-positive increase as separate criteria. Do not choose the values
 from the held-out results.
 
@@ -25,20 +25,31 @@ ceiling.
 ## Frozen thresholds
 
 Chosen from the calibration run in
-`evaluation/results/benchmark-901ed86/`, before any evaluation-split run.
-The candidate is the Default arm. The reference is the simple-review
-comparator, paired by case on the same model, host and repetition. Each
-criterion is judged separately:
+`evaluation/results/calibration-f03b7c3/`, before any evaluation-split run.
+This replaces the thresholds frozen from
+`evaluation/results/benchmark-901ed86/`, because that calibration used an
+older skill revision and grading brief. Every arm runs on revision
+`f03b7c3` with `--token-ceiling 300000 --effort medium`. The candidate is
+the Default arm. The reference is the simple-review comparator, paired by
+case on the same model, host and repetition. Each criterion is judged
+separately:
 
-1. Recall: the candidate gains at least 0.10 absolute.
+1. Recall: the candidate is at most 0.05 lower (non-inferiority).
 2. False positives: the candidate adds at most 0.10 per case (3 per 30
    cases).
-3. Correct verdict rate: the candidate is at most 0.05 lower.
+3. Correct verdict rate: the candidate gains at least 0.05 absolute.
 
-Calibration result: criteria 1 and 2 both fail. The recall gain was 0.048,
-and the arm added 6 false positives (0.20 per case). Criterion 3 passes
-(0.033 lower). Revising the corpus, prompt or rubric requires a new
-calibration run and new thresholds.
+Recall is no longer a superiority criterion. The comparator's recall was
+0.968 in calibration, so a 0.10 gain is impossible. The improvement
+criterion moves to correct verdicts, the only metric with room to move.
+The 0.05 margins equal about one case in 20 pairs. Smaller differences are
+within the observed run-to-run spread.
+
+Calibration result (27 pairs on gpt-6-luna; the run stopped at the account
+quota): criterion 1 passes (1.000 against 1.000), criterion 2 passes (no
+added false positives), and criterion 3 fails (0.704 against 0.741).
+Revising the corpus, prompt or rubric requires a new calibration run and
+new thresholds.
 
 Keep the corpus split fixed. Preserve the separate small regression
 pilot for the v0.1.0 comparison and identify any cases promoted from

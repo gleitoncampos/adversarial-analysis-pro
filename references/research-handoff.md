@@ -34,6 +34,7 @@ while leaving the question open. A blocked response requires a reason
 in its gaps. Verify the evidence before adjudicating a material claim.
 
 The optional adapter validates the handoff envelope and imports evidence
-records. A host integration must perform capability discovery, tool
+records as unverified, returning the remote verification status
+separately. A host integration must perform capability discovery, tool
 authorization and budget reconciliation itself. The fixtures use
 synthetic responses and do not assert that Deep Research Pro ran.

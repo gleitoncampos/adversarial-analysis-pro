@@ -18,6 +18,10 @@ class CoverageTests(unittest.TestCase):
         appendix = unit("appendix-quota", in_scope=False)
         self.assertEqual(inspection_plan([intro, service, *fillers, appendix]), ["critical-service", "appendix-quota"])
 
+    def test_out_of_scope_critical_unit_is_not_a_root(self):
+        units = [unit("service", criticality="critical"), unit("outside", criticality="critical", in_scope=False)]
+        self.assertEqual(inspection_plan(units), ["service"])
+
     def test_shared_dependency_is_planned_once(self):
         first = unit("first", criticality="critical", dependencies=["quota"])
         second = unit("second", criticality="critical", dependencies=["quota"])

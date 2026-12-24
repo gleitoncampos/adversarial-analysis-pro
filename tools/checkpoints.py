@@ -29,7 +29,10 @@ class CheckpointStore:
     def save(self, review_id, metadata):
         destination = self.path(review_id)
         checkpoint = normalize(metadata)
-        with NamedTemporaryFile(mode="w", encoding="utf-8", dir=self.directory, delete=False) as temporary:
+        # Review-owned staging names let delete() remove files left by an interrupted save.
+        with NamedTemporaryFile(
+            mode="w", encoding="utf-8", dir=self.directory, prefix=f".{review_id}.", suffix=".tmp", delete=False
+        ) as temporary:
             staged = Path(temporary.name)
             try:
                 json.dump(checkpoint, temporary, indent=2, allow_nan=False)
@@ -55,6 +58,8 @@ class CheckpointStore:
 
     def delete(self, review_id):
         self.path(review_id).unlink(missing_ok=True)
+        for staged in self.directory.glob(f".{review_id}.*.tmp"):
+            staged.unlink(missing_ok=True)
 
 
 def project(record, fields):

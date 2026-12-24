@@ -13,7 +13,7 @@ MAX_PERSPECTIVES = {"light": 2, "default": 5, "heavy": 8}
 def check_profile(profile, questions, deliverables, *, modules=(), relevant_modules=(), sensitivity_reason=None):
     if profile not in REQUIRED:
         raise ValueError(f"Unknown profile: {profile}")
-    normalized = [" ".join(question.casefold().split()).rstrip("?.") for question in questions]
+    normalized = [" ".join(question.casefold().split()).rstrip("?. ") for question in questions]
     if not normalized or not all(normalized):
         raise ValueError("At least one distinct decision question is required")
     if len(set(normalized)) != len(normalized):

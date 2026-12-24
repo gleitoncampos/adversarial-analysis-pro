@@ -1,6 +1,7 @@
 ---
 name: adversarial-analysis-pro
 description: Stress-test ideas, decisions, plans, architectures, claims, research, products and deliverables using evidence-grounded adversarial reasoning, steelmanning, counterexamples and calibrated verdicts. Use when explicitly asked for adversarial analysis, red-team critique, premortem, assumption audit or decision stress test. Supports light, default and heavy depth.
+license: MIT
 metadata:
   version: '0.1.0'
   status: draft-unbenchmarked

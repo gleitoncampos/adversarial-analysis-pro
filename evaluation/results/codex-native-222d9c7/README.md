@@ -47,7 +47,8 @@ Two further instructions were measured and reverted:
 | 10 | gpt-5.6-luna | Yes | Valid | Robust within scope | 51577 / 2846 | |
 
 Valid ledgers: gpt-6-luna 3/5, gpt-5.6-luna 4/5. On `ed1dc9e` the same
-models gave 0/4. Raw answers are kept out of the repository.
+models gave 0/4. Run 1 is [reproduced verbatim](run-01.md); other raw
+answers are kept out of the repository.
 
 ## Limitations
 

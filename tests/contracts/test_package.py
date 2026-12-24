@@ -59,3 +59,13 @@ class PackageTests(unittest.TestCase):
                     content += b"\nSee [methods](../references/methods.md#rubric) and [light](light.md).\n"
                 output.writestr(item, content)
         self.assertEqual(verify_package(modified.getvalue()), "0.1.0")
+
+    def test_non_canonical_path_is_refused(self):
+        _, data = build_package(ROOT, BASELINE)
+        package = BytesIO()
+        with ZipFile(BytesIO(data)) as source, ZipFile(package, "w") as archive:
+            for entry in source.infolist():
+                name = entry.filename.replace(f"{SKILL}/", f"{SKILL}/./", 1) if entry.filename == f"{SKILL}/SKILL.md" else entry.filename
+                archive.writestr(name, source.read(entry.filename))
+        with self.assertRaisesRegex(ValueError, "Unexpected path"):
+            verify_package(package.getvalue())

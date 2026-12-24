@@ -461,31 +461,78 @@
             "estimated",
             "unknown"
           ]
+        },
+        "provider": {
+          "type": "string",
+          "minLength": 1
+        },
+        "operation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "phase": {
+          "enum": [
+            "scope",
+            "decompose",
+            "contest",
+            "verify",
+            "arbitrate",
+            "gate",
+            "conclude"
+          ]
+        },
+        "reserved": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "incident": {
+          "type": "boolean"
         }
       },
       "required": [
         "unit",
         "amount",
-        "status"
+        "status",
+        "provider",
+        "operation",
+        "phase",
+        "reserved",
+        "incident"
       ],
-      "if": {
-        "properties": {
-          "status": {
-            "enum": [
-              "measured",
-              "estimated"
-            ]
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "unknown"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "amount": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "amount": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
           }
         }
-      },
-      "then": {
-        "properties": {
-          "amount": {
-            "type": "number"
-          }
-        }
-      },
-      "additionalProperties": false
+      ]
     },
     "arbitration": {
       "type": "object",

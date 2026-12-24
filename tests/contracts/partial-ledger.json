@@ -57,7 +57,12 @@
     {
       "unit": "tokens",
       "amount": null,
-      "status": "unknown"
+      "status": "unknown",
+      "provider": "fixture",
+      "operation": "verify-timing",
+      "phase": "verify",
+      "reserved": null,
+      "incident": false
     }
   ],
   "verdict": {

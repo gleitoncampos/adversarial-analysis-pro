@@ -2,11 +2,28 @@
 
 ## Current observations
 
-| Host | Version | Revision and installed path | Evidence | Remaining validation |
-| --- | --- | --- | --- | --- |
-| Codex CLI app-server | 0.172.0-alpha.2 | `853795d`, clean project `.agents/skills/adversarial-analysis-pro/` | `skills/list` discovers the pinned skill. A model turn was attempted. | No completed Native report in the cloud run. CLI proxy returned HTTP 403 and the app-server probe timed out. |
-| Codex managed collaboration | Exact backend build unavailable | `853795d`, skill read manually in fresh threads | Four paired cases completed in the pilot in PR #22. | Native loader and live portability are unverified for this path. |
-| ChatGPT, Claude Code, Kiro and Drive loader | Unverified | Unverified | No completed compatibility run recorded. | Test supported installation, invocation, references and output. Drive also needs a decision about loader and manifest support. |
+Each row installs the verified archive of the named revision into an
+empty project and runs the fixed synthetic Default Native case from
+`evaluation/smoke_install.py`. A row claims only what it observed.
+Raw answers for `ed1dc9e` are in `evaluation/results/`.
+
+| Host | Version | Revision and installed path | Command | Model | Discovery and loading | Default ledger | Limitations |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Codex CLI app-server | 0.178.0 | `ed1dc9e`, `.agents/skills/adversarial-analysis-pro/` | `python3 -m evaluation.smoke_install --revision COMMIT --invoke-model MODEL` | gpt-6-luna (3 turns), gpt-5.6-luna (1) | `skills/list` lists the skill; explicit `skill` input acknowledged | Missing or schema-invalid in 4 of 4 | ChatGPT accounts reject gpt-6.2-sol. Source repository: `evaluation/results/codex-native-ed1dc9e/`. |
+| Claude Code | 2.1.358 | `ed1dc9e`, `.claude/skills/adversarial-analysis-pro/` | `claude -p "/adversarial-analysis-pro PROMPT" --setting-sources project --strict-mcp-config --allowed-tools Read,Glob,Grep` | claude-sonnet-5-6 | Listed at session start; read 13 packaged files | Valid | One turn. |
+| Claude Code | 2.1.358 | same | same | claude-haiku-5-5 | Listed at session start; no packaged file read | Schema-invalid | One turn. |
+| Kiro CLI | 2.34.0 | `ed1dc9e`, `.kiro/skills/adversarial-analysis-pro/` plus a local agent with `"resources": ["skill://.kiro/skills/**/SKILL.md"]` | `kiro-cli chat --no-interactive --agent AGENT --model MODEL PROMPT` | claude-haiku-4.5, claude-sonnet-4.5 | Not listed without the agent resource; listed and loaded through `disclose_context` with it | Missing (haiku), schema-invalid (sonnet) | User-level steering and skills still load, so the session is not fully clean. |
+| Codex CLI app-server | 0.172.0-alpha.2 | `853795d`, `.agents/skills/adversarial-analysis-pro/` | as above | n/a | `skills/list` discovers the pinned skill | Not reached | CLI proxy returned HTTP 403 and the app-server probe timed out. |
+| Codex managed collaboration | Exact backend build unavailable | `853795d` and `bf7a93e`, skill read manually in fresh threads | n/a | GPT-6.2 Sol | Manual reading only | Valid in 4 of 4 for `bf7a93e` | Native loader untested on this path. |
+| ChatGPT web | Untested | Untested | n/a | n/a | Untested | Untested | No run recorded. |
+| Multiagent runtime | Untested on every host | n/a | n/a | n/a | Untested | Untested | No real delegated agents or agent IDs recorded. |
+
+Ledger compliance depends on the model more than on the host: the only
+valid live ledgers came from claude-sonnet-5-6 and GPT-6.2 Sol. Every
+model returned the expected verdict for the synthetic case.
+
+The Google Drive loader and manifest are not part of the supported
+installation paths. This package does not update them.
 
 ## Candidate archive
 

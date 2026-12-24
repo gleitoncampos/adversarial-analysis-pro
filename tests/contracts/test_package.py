@@ -36,6 +36,8 @@ class PackageTests(unittest.TestCase):
         for filename, suffix, missing in (
             ("SKILL.md", "\nRead `references/missing.md`.\n", "Missing referenced package file"),
             ("references/methods.md", "\nSee [example](../templates/missing.json).\n", "Missing linked package file"),
+            ("references/methods.md", '\nSee [example](../templates/missing.json "Example").\n', "Missing linked package file"),
+            ("references/methods.md", "\nSee [example][missing].\n\n[missing]: ../templates/missing.json\n", "Missing linked package file"),
         ):
             modified = BytesIO()
             with ZipFile(BytesIO(data)) as original, ZipFile(modified, "w") as output:
@@ -46,3 +48,24 @@ class PackageTests(unittest.TestCase):
                     output.writestr(item, content)
             with self.subTest(filename=filename), self.assertRaisesRegex(ValueError, missing):
                 verify_package(modified.getvalue())
+
+    def test_shipped_relative_links_are_accepted(self):
+        _, data = build_package(ROOT, BASELINE)
+        modified = BytesIO()
+        with ZipFile(BytesIO(data)) as original, ZipFile(modified, "w") as output:
+            for item in original.infolist():
+                content = original.read(item.filename)
+                if item.filename == f"{SKILL}/profiles/default.md":
+                    content += b"\nSee [methods](../references/methods.md#rubric) and [light](light.md).\n"
+                output.writestr(item, content)
+        self.assertEqual(verify_package(modified.getvalue()), "0.1.0")
+
+    def test_non_canonical_path_is_refused(self):
+        _, data = build_package(ROOT, BASELINE)
+        package = BytesIO()
+        with ZipFile(BytesIO(data)) as source, ZipFile(package, "w") as archive:
+            for entry in source.infolist():
+                name = entry.filename.replace(f"{SKILL}/", f"{SKILL}/./", 1) if entry.filename == f"{SKILL}/SKILL.md" else entry.filename
+                archive.writestr(name, source.read(entry.filename))
+        with self.assertRaisesRegex(ValueError, "Unexpected path"):
+            verify_package(package.getvalue())

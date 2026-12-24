@@ -19,6 +19,9 @@ class InstallSmokeTests(unittest.TestCase):
         session.response.side_effect = [{}, {"data": [{"errors": [], "skills": [dict(entry, enabled=False)]}]}]
         with self.assertRaisesRegex(ExecutionError, "disabled"):
             discover_skill(session, ROOT, path)
+        session.response.side_effect = [{}, {"data": [{"errors": [], "skills": [dict(entry, path=str(ROOT / "README.md"))]}]}]
+        with self.assertRaisesRegex(ExecutionError, "differs"):
+            discover_skill(session, ROOT, path)
 
     def test_live_smoke_accepts_structured_clean_verdict(self):
         path = ROOT / "evaluation/results/candidate-bf7a93e/candidate-01.md"

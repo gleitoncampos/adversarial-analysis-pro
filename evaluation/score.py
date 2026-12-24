@@ -53,6 +53,7 @@ def paired_comparison(rows, reviews, *, comparator="comparison"):
             indexed[pair, row["arm"]].append(row)
     groups = defaultdict(list)
     unmatched = defaultdict(int)
+    candidates = set()
     for row in rows:
         if row["arm"] in {"baseline", "comparison"}:
             continue
@@ -61,6 +62,9 @@ def paired_comparison(rows, reviews, *, comparator="comparison"):
         matches = indexed[pair, comparator]
         if len(matches) > 1:
             raise ValueError("Ambiguous comparator rows for a pairing key")
+        if matches and (group, pair) in candidates:
+            raise ValueError("Ambiguous candidate rows for a pairing key")
+        candidates.add((group, pair))
         if not matches or row["status"] != "completed" or runs_key(row) not in by_run:
             unmatched[group] += 1
             continue
@@ -109,6 +113,7 @@ def summarize_group(rows, reviews):
         tokens = (row.get("token_usage") or {}).get("totalTokens")
         if type(tokens) is int and tokens > 0:
             observed_tokens.append((tokens, review["true_positives"]))
+    for row in rows:
         cost = row.get("measured_cost")
         if cost:
             observed_costs[cost["provider"], cost["unit"]].append(cost["amount"])

@@ -1,4 +1,4 @@
-from decimal import Decimal
+from decimal import Decimal, localcontext
 import unittest
 
 from tools.budget import BudgetError, RunBudget, Usage
@@ -46,6 +46,23 @@ class BudgetTests(unittest.TestCase):
         self.assertEqual(budget.incidents, (("first", TOKENS, Decimal(3), Decimal(4)),))
         with self.assertRaisesRegex(BudgetError, "incident"):
             budget.reserve("second", "verify", {TOKENS: 1})
+
+    def test_rejects_invalid_operation_and_phase(self):
+        with self.assertRaisesRegex(BudgetError, "unknown phase"):
+            RunBudget({TOKENS: 10}, phase_limits={"verfy": {TOKENS: 1}})
+        budget = RunBudget({TOKENS: 10}, phase_limits={"verify": {TOKENS: 1}})
+        with self.assertRaisesRegex(BudgetError, "nonempty string"):
+            budget.reserve("", "verify", {TOKENS: 1})
+        with self.assertRaisesRegex(BudgetError, "unknown phase"):
+            budget.reserve("first", "verfy", {TOKENS: 5})
+
+    def test_cap_check_ignores_decimal_context_precision(self):
+        with localcontext() as context:
+            context.prec = 2
+            budget = RunBudget({TOKENS: 10})
+            budget.reserve("first", "verify", {TOKENS: 10})
+            with self.assertRaisesRegex(BudgetError, "authorized cap exceeded"):
+                budget.reserve("second", "verify", {TOKENS: "0.1"})
 
     def test_nested_calls_share_caps_and_require_permission(self):
         budget = RunBudget({TOKENS: 10}, max_depth=1)

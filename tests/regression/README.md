@@ -29,3 +29,6 @@ os resultados para detectar sinais de regressão antes do benchmark completo.
 O [piloto em threads de colaboração](results/thread-pilot/README.md)
 registra uma execução com carregamento manual. Use o procedimento acima
 para medir a referência com invocação pelo host.
+
+A [regressão com invocação pelo host](results/codex-host-ed1dc9e/README.md)
+compara a referência e a candidata com o mesmo modelo e host.

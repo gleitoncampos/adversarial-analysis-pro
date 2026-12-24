@@ -1,2 +1,6 @@
 # Heavy
 5–8 relevant lenses (not mandatory agent count), at most three critique/rebuttal rounds total. Separate initial reviews, evidence verification and adjudication in genuine independent contexts when available. Build argument dependency graph and assess common-cause failures, second-order effects, alternative explanations, sensitivity to pivotal assumptions/evidence and high-impact scenarios when relevant. Audit all material findings against original evidence and run only authorized non-destructive checks. Use bounded Deep Research Pro standard/deep if appropriate and permitted. Record every material objection and disposition, residual risk, coverage limitations, and what evidence would reverse the verdict. Native fallback is explicitly non-independent. No guaranteed exhaustive audit.
+
+Follow [profile contract 1.0.0](contract.md). Produce an explicit coverage map, dependency graph and sensitivity assessment. If a sensitivity check cannot affect the decision, state the reason and record it as inapplicable. Record which reviewers used distinct contexts when the host provides that evidence.
+
+Example: review a migration spanning several services. Identify the shared prerequisite and dependent conclusions, then test which plausible recovery times would make the plan miss its hard window. Mark unavailable service evidence in the coverage map.

@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0.0",
+  "target": {
+    "name": "Migration plan",
+    "revision": "fixture-1",
+    "decision": "Approve rollout",
+    "scope": "Stated downtime window"
+  },
+  "profile": "default",
+  "state": {
+    "status": "partial",
+    "phase": "conclude",
+    "reason": "Operational rollback evidence is unavailable."
+  },
+  "verdict": {
+    "outcome": "contradicted_or_infeasible",
+    "rationale": "The stated window cannot contain both required steps.",
+    "confidence": "high",
+    "evidence_ids": [
+      "E1"
+    ]
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "source": "Migration plan",
+      "locator": "Timing table",
+      "observation": "Copy takes 70 minutes and subsequent verification takes 30. Window is 90 minutes.",
+      "status": "verified"
+    }
+  ],
+  "kind": "report",
+  "findings": [
+    {
+      "id": "O1",
+      "location": "Timing table",
+      "statement": "The sequential minimum is 100 minutes.",
+      "evidence_ids": [
+        "E1"
+      ]
+    }
+  ],
+  "limitations": [
+    "Rollback evidence unavailable."
+  ],
+  "next_steps": [
+    "Revise the schedule to fit the stated window."
+  ]
+}

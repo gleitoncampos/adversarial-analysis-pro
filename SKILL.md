@@ -10,7 +10,7 @@ metadata:
 
 ## Invocation and scope
 `skill adversarial-analysis-pro [light|default|heavy] [auto|native|multiagent] [review|decision|hypothesis|research|architecture|product|code]`
-Defaults: default, auto runtime, inferred domain. Reject repeated/conflicting options. Read the selected profile in `profiles/` and `references/methods.md`; consult `references/evidence-and-runtime.md` and `references/domains.md` as applicable. The profile sets effort, not truth standards. Do not escalate silently. Explicit analysis is read-only unless the user separately authorizes modifications. Do not run intrusive tests or send private inputs to external services without authorization.
+Defaults: default, auto runtime, inferred domain. Reject repeated/conflicting options. Read the selected profile in `profiles/` and `references/methods.md`; consult `references/evidence-and-runtime.md` and `references/domains.md` as applicable. The profile sets effort, not truth standards. Do not escalate silently. Explicit analysis is read-only unless the user separately authorizes modifications. Apply `references/authorization-and-privacy.md` before tool use, sharing or persistence. Do not run intrusive tests or send private inputs to external services without authorization.
 
 ## Procedure
 Use `references/workflow.md` for phase transitions, round accounting, recovery and execution status.

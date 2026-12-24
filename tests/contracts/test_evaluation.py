@@ -14,7 +14,7 @@ class FakeSession:
         self.events = iter([
             {"id": 4, "result": {"turn": {"id": "turn"}}},
             {"method": "item/completed", "params": {"threadId": "thread", "item": {"type": "agentMessage", "text": "Answer"}}},
-            {"method": "thread/tokenUsage/updated", "params": {"threadId": "thread", "tokenUsage": {"last": {"totalTokens": 42}}}},
+            {"method": "thread/tokenUsage/updated", "params": {"threadId": "thread", "tokenUsage": {"last": {"totalTokens": 10}, "total": {"totalTokens": 42}}}},
             {"method": "turn/completed", "params": {"threadId": "thread", "turn": {"id": "turn", "status": "completed"}}},
         ])
 
@@ -98,3 +98,14 @@ class ScoringTests(unittest.TestCase):
         self.assertEqual(result["valid_findings_per_1000_tokens"], 0.5)
         self.assertIsNone(result["scores"]["coverage"])
         self.assertEqual(result["measured_cost"], [])
+
+    def test_measured_cost_includes_unscored_and_failed_runs(self):
+        from evaluation.score import summarize
+        common = dict(case_id="s1", model="test", arm="light", split="calibration")
+        cost = dict(provider="p", unit="usd", amount=2)
+        runs = [
+            dict(common, repetition=1, status="completed", measured_cost=cost, elapsed_seconds=2),
+            dict(common, repetition=2, status="failed", measured_cost=cost, elapsed_seconds=1),
+        ]
+        result = summarize(runs, [])[0]
+        self.assertEqual(result["measured_cost"], [dict(provider="p", unit="usd", rows=2, total=4)])

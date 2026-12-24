@@ -20,8 +20,8 @@ python3 evaluation/run.py \
 Replace MODEL with the exact model identifier. Omit the case filter to
 run the complete split. Repeat `--model` or use `--repetitions` only
 within the authorization for the run. Specify `--skill-source` to use
-another Git repository. The runner exports the pinned commit, installs
-only skill runtime files and verifies discovery before starting a fresh
+another Git repository. The runner builds the same candidate archive used by the packaging
+command from the pinned commit, installs it and verifies discovery before starting a fresh
 read-only thread for each result. Use synthetic artifacts and an
 approved private output location. The runner creates a new output file
 and retains failures with their error and elapsed time. A missing usage

@@ -1,5 +1,6 @@
 import copy
 import json
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -22,6 +23,27 @@ class AnalysisContractTests(unittest.TestCase):
         for path in (HERE / "partial-ledger.json", HERE / "partial-report.json", HERE.parents[1] / "templates" / "ledger.json"):
             with self.subTest(path=path.name):
                 validate(json.loads(path.read_text(encoding="utf-8")))
+
+    def test_portable_manual_examples(self):
+        examples = HERE.parents[1] / "templates" / "examples"
+        for name in ("partial-ledger.json", "partial-report.json"):
+            with self.subTest(name=name):
+                validate(json.loads((examples / name).read_text(encoding="utf-8")))
+
+    def test_captured_candidate_ledgers(self):
+        results = HERE.parents[1] / "evaluation" / "results" / "candidate-bf7a93e"
+        verdicts = ("robust_within_scope", "contradicted_or_infeasible", "robust_within_scope", "inconclusive")
+        for index, verdict in enumerate(verdicts, start=1):
+            path = results / f"candidate-{index:02}.md"
+            with self.subTest(name=path.name):
+                blocks = re.findall(r"(?ms)^(```|~~~)json\n(.*?)^\1[^\S\n]*$", path.read_text(encoding="utf-8"))
+                self.assertEqual(len(blocks), 1)
+                document = json.loads(blocks[0][1])
+                validate(document)
+                self.assertEqual(document["kind"], "ledger")
+                self.assertEqual(document["profile"], "default")
+                self.assertEqual(document["runtime"], "native")
+                self.assertEqual(document["verdict"]["outcome"], verdict)
 
     def test_required_evidence_and_objection_fields(self):
         for collection, field in (("evidence", "locator"), ("objections", "impact")):

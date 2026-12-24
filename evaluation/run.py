@@ -1,18 +1,25 @@
 """Run synthetic review cases in fresh Codex app-server threads."""
 import argparse
+from hashlib import sha256
 from io import BytesIO
 import json
 import os
 from pathlib import Path
 import queue
-import shutil
 import subprocess
-import tarfile
 from tempfile import TemporaryDirectory
+import sys
 from threading import Thread
 from time import monotonic
+from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
+if __package__ in (None, ""):
+    # Preserve direct script invocation as well as python -m evaluation.run.
+    sys.path.insert(0, str(ROOT))
+
+from tools.package_skill import build_package, verify_package
+
 SKILL_NAME = "adversarial-analysis-pro"
 ARMS = ("baseline", "comparison", "light", "default", "heavy")
 COMMON = (
@@ -26,15 +33,12 @@ class ExecutionError(RuntimeError):
     pass
 
 
-def install_skill(source, cwd):
-    target = cwd / ".agents" / "skills" / SKILL_NAME
+def install_skill(package, cwd):
+    target = cwd / ".agents" / "skills"
     target.mkdir(parents=True)
-    shutil.copyfile(source / "SKILL.md", target / "SKILL.md")
-    for name in ("profiles", "references", "templates", "schemas"):
-        directory = source / name
-        if directory.is_dir():
-            shutil.copytree(directory, target / name)
-    return target / "SKILL.md"
+    with ZipFile(BytesIO(package)) as archive:
+        archive.extractall(target)
+    return target / SKILL_NAME / "SKILL.md"
 
 
 class CodexSession:
@@ -57,8 +61,11 @@ class CodexSession:
             self.messages.put(None)
 
     def next_message(self):
+        remaining = self.deadline - monotonic()
+        if remaining <= 0:
+            raise ExecutionError("Timed out waiting for Codex app-server")
         try:
-            line = self.messages.get(timeout=max(0, self.deadline - monotonic()))
+            line = self.messages.get(timeout=remaining)
         except queue.Empty as error:
             raise ExecutionError("Timed out waiting for Codex app-server") from error
         if line is None:
@@ -94,11 +101,12 @@ class CodexSession:
         self.process.stdout.close()
 
 
-def run_case(case, arm, model, source, revision, host, timeout):
+def run_case(case, arm, model, package, revision, host, timeout):
     started = monotonic()
     record = dict(
         case_id=case["id"], family=case["family"], arm=arm, model=model, host=host,
-        skill_revision=revision if arm in ARMS[2:] else None, runtime="native",
+        skill_revision=revision if arm in ARMS[2:] else None,
+        skill_archive_sha256=sha256(package).hexdigest() if arm in ARMS[2:] else None, runtime="native",
         status="failed", answer=None, token_usage=None, skill_discovered=None,
         invocation_acknowledged=False, transport_error=None, error=None,
     )
@@ -115,7 +123,7 @@ def run_case(case, arm, model, source, revision, host, timeout):
             (isolated_home / "auth.json").symlink_to((original_home / "auth.json").resolve())
         session = None
         try:
-            skill_path = install_skill(source, cwd) if arm in ARMS[2:] else None
+            skill_path = install_skill(package, cwd) if arm in ARMS[2:] else None
             session = CodexSession(cwd, timeout, environment)
             session.send("initialize", {"clientInfo": {"name": "aap-eval", "version": "0.1"}}, 1)
             session.response(1)
@@ -182,24 +190,6 @@ def run_case(case, arm, model, source, revision, host, timeout):
     return record
 
 
-def export_source(repository, revision, destination):
-    resolved = subprocess.check_output(
-        ["git", "-C", str(repository), "rev-parse", "--verify", f"{revision}^{{commit}}"], text=True,
-    ).strip()
-    files = subprocess.check_output(
-        ["git", "-C", str(repository), "ls-tree", "--name-only", resolved, "--",
-         "SKILL.md", "profiles", "references", "templates", "schemas"], text=True,
-    ).splitlines()
-    if "SKILL.md" not in files:
-        raise ExecutionError("Pinned revision has no skill entry point")
-    archive = subprocess.check_output(["git", "-C", str(repository), "archive", resolved, "--", *files])
-    with tarfile.open(fileobj=BytesIO(archive)) as source:
-        if any(not member.isfile() and not member.isdir() for member in source.getmembers()):
-            raise ExecutionError("The skill package contains a link or special file")
-        source.extractall(destination, filter="data")
-    return resolved
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", required=True, action="append")
@@ -221,13 +211,14 @@ def main():
         parser.error("Case selection does not match the chosen split")
     host = subprocess.check_output(["codex", "--version"], text=True).strip()
     failed = False
-    with TemporaryDirectory(prefix="aap-revision-") as package, args.output.open("x", encoding="utf-8") as results:
-        pinned_revision = export_source(args.skill_source, args.revision, package)
+    pinned_revision, package = build_package(args.skill_source, args.revision)
+    verify_package(package)
+    with args.output.open("x", encoding="utf-8") as results:
         for case in cases:
             for model in args.model:
                 for arm in args.arm or ARMS:
                     for attempt in range(1, args.repetitions + 1):
-                        row = run_case(case, arm, model, Path(package), pinned_revision, host, args.timeout)
+                        row = run_case(case, arm, model, package, pinned_revision, host, args.timeout)
                         row.update(repetition=attempt, split=args.split)
                         results.write(json.dumps(row, ensure_ascii=False) + "\n")
                         results.flush()

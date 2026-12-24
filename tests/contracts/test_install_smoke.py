@@ -29,6 +29,7 @@ class InstallSmokeTests(unittest.TestCase):
         self.assertTrue((ROOT / example).is_file())
         self.assertGreaterEqual(text.count(example), 2)
         self.assertIn("exactly one fenced `json` block", text)
+        self.assertIn("check every record against `schemas/analysis-v1.schema.json`", text)
 
     def test_live_smoke_accepts_structured_clean_verdict(self):
         path = ROOT / "evaluation/results/candidate-bf7a93e/candidate-01.md"

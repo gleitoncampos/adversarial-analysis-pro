@@ -39,7 +39,7 @@ that round. Preserve completed findings when tools fail. Retry within the
 current phase only if a changed condition or a different authorized
 method makes the retry useful and the effort remains inside the caps.
 
-For a resumed run, use the saved target revision, scope and accounting.
+For a resumed run, follow the [checkpoint protocol](incremental-state.md) and use the saved target revision, scope and accounting.
 A resumed run always starts again at scope. If a round was interrupted,
 its replayed `contest` is that same round: the saved count excludes it,
 so the replay charges it once. The interrupted round stays charged if the

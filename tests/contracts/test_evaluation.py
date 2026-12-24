@@ -144,6 +144,7 @@ class EvaluationTests(unittest.TestCase):
         record, session = self.run_scripted(script, arm="multiagent", token_ceiling=100)
         self.assertEqual(record["runtime"], "multiagent")
         self.assertIn("Default Multiagent", record["prompt"])
+        self.assertIn("spawn the initial critics and the arbiter as separate agents", record["prompt"])
         self.assertNotIn("delegate", record["prompt"])
         self.assertIsNotNone(record["skill_archive_sha256"])
         self.assertEqual([agent["id"] for agent in record["agents"]], ["call-1", "call-2"])

@@ -40,11 +40,13 @@ current phase only if a changed condition or a different authorized
 method makes the retry useful and the effort remains inside the caps.
 
 For a resumed run, use the saved target revision, scope and accounting.
-Start again at scope if the target changed, and re-evaluate findings that
-depend on changed inputs. Reusing results within the same authorized
-review preserves previous round consumption. If there is no trustworthy
-record of consumed rounds, report the limitation and request a new review
-scope before starting additional rounds.
+A resumed run always starts again at scope. If a round was interrupted,
+its replayed `contest` is that same round: the saved count excludes it,
+so the replay charges it once. If the target changed, re-evaluate
+findings that depend on changed inputs. Reusing results within the same
+authorized review preserves previous round consumption. If there is no
+trustworthy record of consumed rounds, report the limitation and request a
+new review scope before starting additional rounds.
 
 ## Terminal status and verdict
 

@@ -14,9 +14,13 @@ the same kind for every arm. Set common input scope, reasoning effort
 and maximum output or token allowance when supported. If using paid
 resources, record the authorized provider-specific ceiling before the
 run. Keep unknown usage and limit differences explicit. Report Native
-and Multiagent separately. The current Codex runner submits a fixed
-single Native turn and enforces a local time limit. It does not implement
-an equal-token or equal-cost ceiling.
+and Multiagent separately. The current Codex runner submits one turn per
+attempt and enforces a local time limit. With `--token-ceiling`, it sends
+`turn/interrupt` once cumulative usage reported for the thread and its
+spawned sub-agents exceeds the ceiling, and records `budget_exceeded`.
+The ceiling is the same for every arm but is applied after each usage
+update, so a row can overshoot by one update. It is not an equal-cost
+ceiling.
 
 ## Frozen thresholds
 

@@ -26,12 +26,18 @@ from evaluation.run_plan import plan_workload, select_cases
 from tools.package_skill import build_package, verify_package
 
 SKILL_NAME = "adversarial-analysis-pro"
-ARMS = ("baseline", "comparison", "light", "default", "heavy")
-COMMON = (
-    "Analyze the synthetic artifact within its stated decision scope. Give a verdict, "
-    "material findings, source locators and unresolved evidence. Use only the artifact. "
-    "Do not edit files, delegate work or contact external sources."
+ARMS = ("baseline", "comparison", "light", "default", "heavy", "multiagent")
+TASK = (
+    "The text after this instruction is the complete artifact and evidence record for the decision. "
+    "Analyze it within its stated decision scope. Give a verdict, material findings, source locators "
+    "and unresolved evidence. Use only that text. "
 )
+COMMON = TASK + "Do not edit files, delegate work or contact external sources."
+MULTIAGENT = TASK + "Do not edit files or contact external sources."
+AGENT_FIELDS = {
+    "collabAgentToolCall": ("type", "id", "tool", "status", "senderThreadId", "receiverThreadIds"),
+    "subAgentActivity": ("type", "id", "kind", "agentThreadId", "agentPath", "model", "reasoningEffort"),
+}
 
 
 class ExecutionError(RuntimeError):
@@ -120,13 +126,23 @@ def discover_skill(session, cwd, expected):
     return expected is not None
 
 
-def run_case(case, arm, model, package, revision, host, timeout):
+def agent_record(item):
+    """Keep protocol identifiers and states, never prompts or agent messages."""
+    entry = {field: item.get(field) for field in AGENT_FIELDS[item["type"]]}
+    if item["type"] == "collabAgentToolCall":
+        entry["agentsStates"] = {key: state.get("status") for key, state in item.get("agentsStates", {}).items()}
+    return entry
+
+
+def run_case(case, arm, model, package, revision, host, timeout, token_ceiling=None, effort=None):
     started = monotonic()
     record = dict(
         case_id=case["id"], case_definition_sha256=case_definition_digest(case),
         family=case["family"], arm=arm, model=model, host=host,
         skill_revision=revision if arm in ARMS[2:] else None,
-        skill_archive_sha256=sha256(package).hexdigest() if arm in ARMS[2:] else None, runtime="native",
+        skill_archive_sha256=sha256(package).hexdigest() if arm in ARMS[2:] else None,
+        runtime="multiagent" if arm == "multiagent" else "native",
+        token_ceiling=token_ceiling, effort=effort, agents=[], agent_token_usage={},
         status="failed", answer=None, token_usage=None, skill_discovered=None,
         invocation_acknowledged=False, transport_error=None, error=None,
     )
@@ -154,7 +170,9 @@ def run_case(case, arm, model, package, revision, host, timeout):
             thread_id = thread["thread"]["id"]
             record["selected_model"] = thread.get("model")
             prompt = COMMON
-            if arm in ARMS[2:]:
+            if arm == "multiagent":
+                prompt = MULTIAGENT + " Apply Adversarial Analysis Pro in Default Multiagent."
+            elif arm in ARMS[2:]:
                 prompt += f" Apply Adversarial Analysis Pro in {arm.title()} Native."
             elif arm == "comparison":
                 prompt += " Examine the strongest interpretation, challenge it once, and check each material objection against evidence."
@@ -163,8 +181,12 @@ def run_case(case, arm, model, package, revision, host, timeout):
             inputs = [{"type": "text", "text": prompt, "text_elements": []}]
             if skill_path:
                 inputs.append({"type": "skill", "name": SKILL_NAME, "path": str(skill_path)})
-            session.send("turn/start", {"threadId": thread_id, "input": inputs}, 4)
+            turn = {"threadId": thread_id, "input": inputs}
+            if effort is not None:
+                turn["effort"] = effort
+            session.send("turn/start", turn, 4)
             turn_id = None
+            usage, agent_threads = {}, set()
             while True:
                 message = session.next_message()
                 if message.get("id") == 4:
@@ -172,19 +194,39 @@ def run_case(case, arm, model, package, revision, host, timeout):
                         raise ExecutionError(message["error"].get("message", "Unable to start turn"))
                     turn_id = message["result"]["turn"]["id"]
                     record["invocation_acknowledged"] = True
+                if message.get("id") == 5 and "error" in message:
+                    raise ExecutionError(message["error"].get("message", "Unable to interrupt turn"))
                 params = message.get("params", {})
+                if message.get("method") == "thread/tokenUsage/updated":
+                    # Sub-agent threads report usage separately; count only those the parent spawned.
+                    usage[params.get("threadId")] = params["tokenUsage"]["total"]
+                    record["token_usage"] = usage.get(thread_id)
+                    record["agent_token_usage"] = {key: usage[key] for key in sorted(agent_threads) if key in usage}
+                    observed = sum(total["totalTokens"] for total in
+                                   [record["token_usage"] or {"totalTokens": 0}, *record["agent_token_usage"].values()])
+                    if (token_ceiling is not None and observed > token_ceiling and turn_id is not None
+                            and record["status"] != "budget_exceeded"):
+                        record["status"] = "budget_exceeded"
+                        record["error"] = f"Token ceiling {token_ceiling} exceeded: {observed} tokens observed"
+                        session.send("turn/interrupt", {"threadId": thread_id, "turnId": turn_id}, 5)
                 if params.get("threadId") != thread_id:
                     continue
                 if message.get("method") == "error":
                     record["transport_error"] = params.get("error", {}).get("message")
-                if message.get("method") == "thread/tokenUsage/updated":
-                    record["token_usage"] = params["tokenUsage"]["total"]
                 if message.get("method") == "item/completed" and params["item"]["type"] == "agentMessage":
                     record["answer"] = params["item"]["text"]
+                if message.get("method") == "item/completed" and params["item"]["type"] in AGENT_FIELDS:
+                    item = params["item"]
+                    record["agents"].append(agent_record(item))
+                    agent_threads.update(item.get("receiverThreadIds") or [])
+                    if item.get("agentThreadId"):
+                        agent_threads.add(item["agentThreadId"])
                 if message.get("method") == "turn/completed":
                     turn = params["turn"]
                     if turn_id is not None and turn["id"] != turn_id:
                         continue
+                    if record["status"] == "budget_exceeded":
+                        break
                     if turn["status"] != "completed":
                         raise ExecutionError((turn.get("error") or {}).get("message", f'Turn {turn["status"]}'))
                     if not record["answer"]:
@@ -215,6 +257,9 @@ def main():
     parser.add_argument("--case", action="append")
     parser.add_argument("--repetitions", type=int, default=1)
     parser.add_argument("--timeout", type=int, default=120)
+    parser.add_argument("--token-ceiling", type=int,
+                        help="Interrupt a turn once observed cumulative tokens exceed this value")
+    parser.add_argument("--effort", help="Reasoning effort sent with every turn, as advertised by the model")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--plan-only", action="store_true", help="Print the workload without launching Codex")
     parser.add_argument("--max-attempts", type=int, help="Reject plans with more attempts than this cap")
@@ -230,7 +275,8 @@ def main():
     arms = args.arm or ARMS
     try:
         cases = select_cases(json.loads(args.cases.read_text(encoding="utf-8")), args.split, args.case)
-        plan = plan_workload(cases, args.model, arms, args.repetitions, args.max_attempts, timeout_seconds=args.timeout)
+        plan = plan_workload(cases, args.model, arms, args.repetitions, args.max_attempts, timeout_seconds=args.timeout,
+                             token_ceiling=args.token_ceiling, effort=args.effort)
     except (OSError, ValueError) as error:
         parser.error(str(error))
     pinned_revision, package = build_package(args.skill_source, args.revision)
@@ -255,14 +301,14 @@ def main():
             previous, batch_id = read_previous_attempts(args.resume_from, schedule, plan_id=plan_id, host=host)
         except (OSError, ValueError) as error:
             parser.error(str(error))
-    failed = any(row["status"] == "failed" for row in previous)
+    failed = any(row["status"] != "completed" for row in previous)
     with args.output.open("x", encoding="utf-8") as results:
         for row in previous:
             results.write(json.dumps(row, ensure_ascii=False) + "\n")
         results.flush()
         for ordinal, attempt in enumerate(schedule[len(previous):], start=len(previous) + 1):
             row = run_case(by_case[attempt["case_id"]], attempt["arm"], attempt["model"], package,
-                           pinned_revision, host, args.timeout)
+                           pinned_revision, host, args.timeout, args.token_ceiling, args.effort)
             row.update(attempt, host=host, batch_id=batch_id, run_id=str(uuid4()), plan_id=plan_id, ordinal=ordinal,
                        planned_attempts=plan["planned_attempts"])
             results.write(json.dumps(row, ensure_ascii=False) + "\n")

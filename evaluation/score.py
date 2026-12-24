@@ -111,6 +111,8 @@ def summarize_group(rows, reviews):
             totals[dimension] += passed
             totals[f"{dimension}_checks"] += checked
         tokens = (row.get("token_usage") or {}).get("totalTokens")
+        if type(tokens) is int:
+            tokens += sum(usage["totalTokens"] for usage in (row.get("agent_token_usage") or {}).values())
         if type(tokens) is int and tokens > 0:
             observed_tokens.append((tokens, review["true_positives"]))
     for row in rows:
@@ -122,6 +124,7 @@ def summarize_group(rows, reviews):
     return dict(
         attempted=len(rows),
         failed=len(rows) - len(completed),
+        budget_exceeded=sum(row["status"] == "budget_exceeded" for row in rows),
         scored=len(scored),
         unscored=len(completed) - len(scored),
         correct_verdict_rate=ratio(totals["correct_verdict"], len(scored)),

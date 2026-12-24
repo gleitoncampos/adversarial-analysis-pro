@@ -51,12 +51,17 @@ def select_cases(cases, split, identifiers=None):
     return selected
 
 
-def plan_workload(cases, models, arms, repetitions, max_attempts=None, *, timeout_seconds):
+def plan_workload(cases, models, arms, repetitions, max_attempts=None, *, timeout_seconds, token_ceiling=None,
+                  effort=None):
     for values, label in ((models, "models"), (arms, "arms")):
         if not values or any(not value.strip() for value in values) or len(values) != len(set(values)):
             raise ValueError(f"Benchmark {label} must be nonempty and unique")
     if repetitions < 1 or timeout_seconds < 1:
         raise ValueError("Repetitions and timeout must be positive")
+    if token_ceiling is not None and token_ceiling < 1:
+        raise ValueError("The token ceiling must be a positive integer")
+    if effort is not None and not effort.strip():
+        raise ValueError("The reasoning effort must be nonempty")
     attempts = len(cases) * len(models) * len(arms) * repetitions
     if max_attempts is not None and max_attempts < 1:
         raise ValueError("The attempt cap must be a positive integer")
@@ -66,4 +71,5 @@ def plan_workload(cases, models, arms, repetitions, max_attempts=None, *, timeou
         "cases": [{"id": case["id"], "sha256": case_definition_digest(case)} for case in cases],
         "models": list(models), "arms": list(arms), "repetitions": repetitions,
         "planned_attempts": attempts, "max_attempts": max_attempts, "timeout_seconds": timeout_seconds,
+        "token_ceiling": token_ceiling, "effort": effort,
     }

@@ -57,3 +57,13 @@ class RunnerResumeTests(unittest.TestCase):
             path.write_text('{"truncated":', encoding="utf-8")
             with self.assertRaises(ValueError):
                 read_previous_attempts(path, [attempt], plan_id="p", host="h")
+
+    def test_budget_exceeded_prefix_is_retained_as_a_failure(self):
+        attempt = dict(case_id="one", arm="multiagent")
+        row = dict(attempt, ordinal=1, plan_id="p", host="h", batch_id="b", planned_attempts=1,
+                   run_id="r", status="budget_exceeded")
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "previous.jsonl"
+            path.write_text(json.dumps(row) + "\n", encoding="utf-8")
+            rows, batch_id = read_previous_attempts(path, [attempt], plan_id="p", host="h")
+        self.assertEqual((rows[0]["status"], batch_id), ("budget_exceeded", "b"))

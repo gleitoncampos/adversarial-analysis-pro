@@ -33,7 +33,22 @@ simple review-and-rebuttal instruction as a separate control. Report
 that comparison as observational unless the harness actually enforces
 equivalent resource limits. A timeout is not a token or cost cap. Use the
 same measured host, model revision and runtime across arms. The
-runner is Native only.
+`multiagent` arm installs the same skill, requests Default Multiagent and
+permits delegation, while still forbidding file edits and external
+sources. Its rows record runtime `multiagent` and an `agents` list built
+only from protocol `subAgentActivity` and `collabAgentToolCall` items,
+never from answer text. Sub-agent usage is kept in `agent_token_usage`
+by thread. Score it separately from the Native arms.
+
+`--effort VALUE` sends that reasoning effort with every turn. Use a value
+the model advertises, for example `low`, `medium`, `high`, `xhigh` or
+`max`. `--token-ceiling N` interrupts a turn once the observed cumulative
+tokens of the thread and its spawned sub-agents exceed `N`, and retains the
+row with status `budget_exceeded`, the answer so far, usage and an error.
+The check runs on each usage update, after the fact, so a row can
+overshoot by one update. Both values apply to every arm and enter the plan
+identity and each row. A `budget_exceeded` row counts as a failure in run
+summaries and stays out of grading.
 
 For blinded review, separate answer identifiers from arm names. Use
 the frozen expected verdict and findings to score correct verdicts,

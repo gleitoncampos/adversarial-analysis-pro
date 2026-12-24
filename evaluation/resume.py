@@ -25,7 +25,7 @@ def read_previous_attempts(path, schedule, *, plan_id, host):
         run_id = row.get("run_id")
         if not isinstance(run_id, str) or not run_id or run_id in seen:
             raise ValueError(f"Attempt {ordinal}: missing or repeated run identity")
-        if row.get("status") not in {"completed", "failed"}:
+        if row.get("status") not in {"completed", "failed", "budget_exceeded"}:
             raise ValueError(f"Attempt {ordinal}: previous result has unknown execution status")
         seen.add(run_id)
     return rows, batch_id

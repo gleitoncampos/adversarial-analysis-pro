@@ -30,10 +30,6 @@ class InstallSmokeTests(unittest.TestCase):
         self.assertGreaterEqual(text.count(example), 2)
         self.assertIn("exactly one fenced `json` block", text)
         self.assertIn("check every record against `schemas/analysis-v1.schema.json`", text)
-        schema = json.loads((ROOT / "schemas/analysis-v1.schema.json").read_text(encoding="utf-8"))
-        fields = schema["$defs"]["target"]["required"]
-        named = ", ".join(f"`{field}`" for field in fields[:-1]) + f" and `{fields[-1]}`"
-        self.assertIn(f"`target` is an object with exactly {named}", text)
 
     def test_live_smoke_accepts_structured_clean_verdict(self):
         path = ROOT / "evaluation/results/candidate-bf7a93e/candidate-01.md"

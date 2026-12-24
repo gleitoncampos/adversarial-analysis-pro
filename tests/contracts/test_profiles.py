@@ -10,6 +10,8 @@ class ProfileTests(unittest.TestCase):
     def test_duplicate_perspectives_do_not_count(self):
         questions = ["Does the plan fit?", " Does  the plan fit. "]
         with self.assertRaisesRegex(ValueError, "Duplicate perspective"):
+            check_profile("light", ["Does the plan fit?", "Does the plan fit ?"], BASE)
+        with self.assertRaisesRegex(ValueError, "Duplicate perspective"):
             check_profile("light", questions, BASE)
 
     def test_light_rejects_irrelevant_modules(self):

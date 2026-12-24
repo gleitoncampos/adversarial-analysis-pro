@@ -171,7 +171,7 @@ def run_case(case, arm, model, package, revision, host, timeout):
                 if message.get("method") == "error":
                     record["transport_error"] = params.get("error", {}).get("message")
                 if message.get("method") == "thread/tokenUsage/updated":
-                    record["token_usage"] = params["tokenUsage"]["last"]
+                    record["token_usage"] = params["tokenUsage"]["total"]
                 if message.get("method") == "item/completed" and params["item"]["type"] == "agentMessage":
                     record["answer"] = params["item"]["text"]
                 if message.get("method") == "turn/completed":

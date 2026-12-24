@@ -113,6 +113,7 @@ def summarize_group(rows, reviews):
         tokens = (row.get("token_usage") or {}).get("totalTokens")
         if type(tokens) is int and tokens > 0:
             observed_tokens.append((tokens, review["true_positives"]))
+    for row in rows:
         cost = row.get("measured_cost")
         if cost:
             observed_costs[cost["provider"], cost["unit"]].append(cost["amount"])

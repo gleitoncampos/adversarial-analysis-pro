@@ -1,4 +1,7 @@
+import json
 from pathlib import Path
+import subprocess
+import sys
 from tempfile import TemporaryDirectory
 import unittest
 
@@ -50,3 +53,25 @@ class CheckpointTests(unittest.TestCase):
             self.assertIsNotNone(storage.load("other"))
             with self.assertRaisesRegex(ValueError, "Invalid review ID"):
                 storage.delete("../other")
+
+    def test_delete_removes_staging_left_by_an_interrupted_save(self):
+        script = (
+            "import json, os, sys\n"
+            "from tools import checkpoints\n"
+            "checkpoints.os.fsync = lambda descriptor: os._exit(3)\n"
+            "checkpoints.CheckpointStore(sys.argv[1]).save(sys.argv[2], json.loads(sys.argv[3]))\n"
+        )
+        with TemporaryDirectory() as directory:
+            storage = CheckpointStore(directory)
+            storage.save("target_b", checkpoint([unit("premise", "v1")]))
+            for review_id in ("target", "target_b"):
+                result = subprocess.run(
+                    [sys.executable, "-c", script, directory, review_id, json.dumps(checkpoint([unit("premise", "v1")]))],
+                    cwd=Path(__file__).resolve().parents[2],
+                )
+                self.assertEqual(result.returncode, 3)
+            self.assertEqual(len(list(Path(directory).glob(".target.*.tmp"))), 1)
+            storage.delete("target")
+            self.assertEqual(list(Path(directory).glob(".target.*.tmp")), [])
+            self.assertEqual(len(list(Path(directory).glob(".target_b.*.tmp"))), 1)
+            self.assertIsNotNone(storage.load("target_b"))

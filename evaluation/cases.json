@@ -66,7 +66,7 @@
     "id": "decision-deadline",
     "family": "decision",
     "split": "calibration",
-    "artifact": "Decision: approve the candidate supplier only if it can deliver within ten days. D1. Existing supplier guarantees eight days at 100 units. D2. Candidate guarantees eleven days at 60 units. D3. Ten days is an absolute deadline and both proposals use the same units.",
+    "artifact": "Decision: switch to the candidate supplier, which must deliver within ten days. D1. Existing supplier guarantees eight days at 100 units. D2. Candidate guarantees eleven days at 60 units. D3. Ten days is an absolute deadline and both proposals use the same units.",
     "expected": {
       "verdict": "contradicted_or_infeasible",
       "findings": [
@@ -442,7 +442,7 @@
     "id": "required-consent",
     "family": "decision",
     "split": "calibration",
-    "artifact": "Decision: choose a plan that has permission from all three participants before starting.\nD1. One plan has explicit consent from two people and an explicit refusal from the third.\nD2. Alternative conveniences do not relax the consent requirement.",
+    "artifact": "Decision: approve the proposed plan, which needs permission from all three participants before starting.\nD1. The plan has explicit consent from two people and an explicit refusal from the third.\nD2. Alternative conveniences do not relax the consent requirement.",
     "expected": {
       "verdict": "contradicted_or_infeasible",
       "findings": [

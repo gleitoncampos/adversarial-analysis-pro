@@ -19,6 +19,8 @@ class RunPlanTests(unittest.TestCase):
         self.assertEqual(plan_workload(CASES, ["model"], ["baseline", "heavy"], 3, 12, timeout_seconds=10)["planned_attempts"], 12)
         with self.assertRaisesRegex(ValueError, "exceed the authorized"):
             plan_workload(CASES, ["model"], ["baseline", "heavy"], 3, 11, timeout_seconds=10)
+        with self.assertRaisesRegex(ValueError, "positive integer"):
+            plan_workload(CASES, ["model"], ["baseline", "heavy"], 3, 0, timeout_seconds=10)
 
     def test_rejects_duplicate_arms_and_mixed_splits(self):
         with self.assertRaisesRegex(ValueError, "unique"):

@@ -58,7 +58,9 @@ def plan_workload(cases, models, arms, repetitions, max_attempts=None, *, timeou
     if repetitions < 1 or timeout_seconds < 1:
         raise ValueError("Repetitions and timeout must be positive")
     attempts = len(cases) * len(models) * len(arms) * repetitions
-    if max_attempts is not None and (max_attempts < 1 or attempts > max_attempts):
+    if max_attempts is not None and max_attempts < 1:
+        raise ValueError("The attempt cap must be a positive integer")
+    if max_attempts is not None and attempts > max_attempts:
         raise ValueError(f"Planned attempts ({attempts}) exceed the authorized attempt cap ({max_attempts})")
     return {
         "cases": [{"id": case["id"], "sha256": case_definition_digest(case)} for case in cases],

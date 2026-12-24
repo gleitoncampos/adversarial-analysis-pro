@@ -11,7 +11,7 @@ from zipfile import ZipFile
 
 SKILL = "adversarial-analysis-pro"
 RELEASE_PATHS = ("SKILL.md", "README.md", "ATTRIBUTION.md", "LICENSE", "profiles", "references", "templates", "schemas")
-LOCAL_LINK = re.compile(r"\]\(([^)\s]+)\)")
+LOCAL_LINK = re.compile(r"\]\(\s*<?([^)\s>]+)>?(?:\s+[^)]*)?\)|^ {0,3}\[[^\]]+\]:\s*<?([^\s>]+)", re.MULTILINE)
 ENTRY_REFERENCE = re.compile(r"`((?:profiles|references|templates|schemas)/[\w./-]+\.(?:json|md))`")
 REQUIRED = {"SKILL.md", "profiles/light.md", "profiles/default.md", "profiles/heavy.md",
             "references/methods.md", "references/domains.md", "references/evidence-and-runtime.md",
@@ -24,7 +24,8 @@ def check_runtime_references(archive, names):
         if not name.endswith(".md"):
             continue
         content = archive.read(f"{SKILL}/{name}").decode("utf-8")
-        for link in LOCAL_LINK.findall(content):
+        for inline, definition in LOCAL_LINK.findall(content):
+            link = inline or definition
             target = urlsplit(link)
             if target.scheme or target.netloc or not target.path:
                 continue
@@ -42,7 +43,8 @@ def verify_package(data, expected_version=None):
         names = set()
         for entry in archive.infolist():
             parts = PurePosixPath(entry.filename).parts
-            if not parts or parts[0] != SKILL or ".." in parts or "\\" in entry.filename:
+            canonical = "/".join(parts) + ("/" if entry.is_dir() else "")
+            if not parts or parts[0] != SKILL or ".." in parts or "\\" in entry.filename or entry.filename != canonical:
                 raise ValueError(f"Unexpected path in archive: {entry.filename}")
             if (entry.external_attr >> 16) & 0o170000 == 0o120000:
                 raise ValueError(f"Symbolic link is outside the package contract: {entry.filename}")

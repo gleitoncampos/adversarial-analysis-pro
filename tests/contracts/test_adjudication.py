@@ -59,6 +59,13 @@ class AdjudicationTests(unittest.TestCase):
         self.assertEqual(by_arm["heavy"]["unmatched"], 1)
         self.assertEqual(by_arm["light"]["unmatched"], 1)
 
+    def test_rejects_a_comparator_shared_by_duplicate_candidates(self):
+        rows = [dict(CONTEXT, arm="comparison", run_id="c"),
+                dict(CONTEXT, arm="default", run_id="d1"),
+                dict(CONTEXT, arm="default", run_id="d2")]
+        with self.assertRaisesRegex(ValueError, "Ambiguous candidate rows"):
+            paired_comparison(rows, [review("c"), review("d1"), review("d2")])
+
     def test_failed_comparator_does_not_receive_behavioral_score(self):
         control = dict(CONTEXT, arm="comparison", run_id="c", status="failed")
         candidate = dict(CONTEXT, arm="default", run_id="d")

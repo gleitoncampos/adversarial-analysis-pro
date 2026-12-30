@@ -32,22 +32,34 @@ outside behavioral scoring.
 
 Add `--harness claude-code` to run every attempt in a fresh headless
 Claude Code session (`claude -p` with stream JSON) instead of the Codex
-app-server, using the signed-in Claude Code account. The runner installs
-the same archive into the project's `.claude/skills/`, loads project
-settings only (no user plugins, hooks, MCP servers or user `CLAUDE.md`),
-limits tools to `Read`, `Glob` and `Grep` (plus `Agent` for the
-`multiagent` arm) and starts skill arms with `/adversarial-analysis-pro`,
-the counterpart of the Codex structured skill input. Discovery is checked
-from the session init event: the skill must be listed for skill arms and
-absent otherwise. Arms, prompts and row fields are the same as on Codex.
-The harness enters the plan identity, and the host is recorded as
+app-server, using the signed-in Claude Code account. Each session runs
+with `--restricted`, which confines `Read`, `Glob` and `Grep` to the case
+workspace and also skips user, project and local settings, so no user
+plugins, hooks, MCP servers or `CLAUDE.md` load. Tools are limited to
+`Read`, `Glob` and `Grep` (plus `Agent` for the `multiagent` arm). For
+skill arms the runner installs the same archive as a local plugin under
+the workspace's `.claude/plugin/` and passes it with `--plugin-dir`;
+`--restricted` does not discover `.claude/skills/`. The skill is then
+namespaced, and skill arms start with
+`/adversarial-analysis-pro:adversarial-analysis-pro`, the counterpart of
+the Codex structured skill input. The session init event is required:
+without it the attempt fails. The skill must be listed there for skill
+arms and absent otherwise, and `apiKeySource` must be `none`. The runner
+removes `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN` and the Bedrock,
+Vertex and Foundry switches from the child environment, so a session
+never bills an API key. Rows record `host_session` (skill, tool, plugin
+and MCP server names, API key source, permission mode, extra
+directories) and `tool_calls` (tool name, parent tool use ID and the
+path, pattern or sub-agent type inputs, never file contents). Arms,
+prompts and the remaining row fields are the same as on Codex. The
+harness enters the plan identity, and the host is recorded as
 `claude-code VERSION`.
 
 Usage differs from Codex in three ways. `totalTokens` adds input, cache
 creation, cached input and output tokens, so cached input counts as on
-Codex. `--token-ceiling` stops the session once the parent's streamed
-usage exceeds the ceiling, and the total from the final result, sub-agents
-included, is checked again after the session ends. Sub-agent usage is
+Codex. `--token-ceiling` stops the session once streamed usage, parent
+and sub-agent messages together, exceeds the ceiling, and the total from
+the final result is checked again after the session ends. Sub-agent usage is
 reported only as one aggregate, `agent_token_usage.subagents`. Agent
 records keep the host task ID, tool use ID, sub-agent type and status from
 `task_started` and `task_notification` events, never prompts or agent

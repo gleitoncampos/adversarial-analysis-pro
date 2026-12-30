@@ -1,0 +1,125 @@
+{
+  "archive_sha256": "4afc6de1bd96888edc9fc360139ff0d772f548eca0cb21c9afbc0e9fcbad92f9",
+  "revision": "58f16e8da689056e27cf62191f6f18f79ca48242",
+  "skill_version": "0.1.0",
+  "host": "claude-code 2.1.358",
+  "discovered": true,
+  "invocation": "completed",
+  "status": "passed",
+  "turn": {
+    "case_id": "installation-smoke",
+    "case_definition_sha256": "0ecad6dc3ca633d8a08d9935a9b7e179519f1814ee1b2e3d4d905ccc21f9556f",
+    "family": "decision",
+    "arm": "default",
+    "model": "claude-sonnet-5-6",
+    "host": "claude-code 2.1.358",
+    "skill_revision": "58f16e8da689056e27cf62191f6f18f79ca48242",
+    "skill_archive_sha256": "4afc6de1bd96888edc9fc360139ff0d772f548eca0cb21c9afbc0e9fcbad92f9",
+    "runtime": "native",
+    "token_ceiling": null,
+    "effort": null,
+    "agents": [],
+    "agent_token_usage": {},
+    "status": "completed",
+    "answer": "## Adversarial analysis: maintenance window fit\n\n**Verdict: robust within scope. The supplied schedule fits the window, with 5 minutes to spare.** Confidence is high for the arithmetic on the supplied figures. It says nothing about how accurate those figures are.\n\n### Decision and scope\n- **Decision:** confirm that the supplied schedule fits the available maintenance window.\n- **Evidence:** only S1 and S2.\n- **Run:** Default profile, Native runtime, one round of self-review with no independent arbiter.\n\n### Strongest case\n- The steps run one after the other, so their durations add: 10 + 5 = **15 minutes** (S1).\n- The window is **20 minutes** (S2).\n- No other work is in scope (S2), so nothing else has to fit into the window.\n- The margin is 5 minutes: 25% of the window, or 33% over the planned work time.\n\n### Load-bearing assumption\n**A1:** the stated 10 and 5 minutes are the durations to plan against. This would be falsified by evidence that the two steps together take more than 20 minutes.\n\n### Findings\nNo material defects survived review.\n\n### Rejected objections\n\n| ID | Locator | Objection | Kind / severity / confidence | Response and disposition |\n|---|---|---|---|---|\n| O1 | S1 | The steps could overrun and exceed the window. | Unverified allegation / high if it happened / low | **Rejected.** Nothing supplied suggests an overrun, and it would take more than 5 extra minutes in total to matter. |\n| O2 | S1, S2 | Setup, handover, checks or rollback could use up the margin. | Unverified allegation / high if it happened / low | **Rejected.** S2 states that no other work is in scope. |\n\n**Premortem:** if the window were missed, the arithmetic points to two routes: the steps running more than 5 minutes over in total, or work being added to the scope. The record shows neither.\n\n### Unresolved evidence\nThe record does not say how the durations were estimated or how much they vary. It also gives no start time. None of this blocks the decision as framed.\n\n**What would change the verdict:** a combined duration above 20 minutes, a window shorter than 15 minutes, or added work that takes more than the 5-minute margin.\n\n### Method and limits\nI read the skill's own instruction, template and schema files, but took no evidence from them. I edited nothing, contacted no external sources and delegated nothing. Token use is unknown. I checked the ledger against the schema by eye, not with a validator.\n\n```json\n{\n  \"schema_version\": \"1.0.0\",\n  \"kind\": \"ledger\",\n  \"target\": {\n    \"name\": \"Two-step maintenance schedule\",\n    \"revision\": \"as-supplied\",\n    \"decision\": \"Confirm the supplied schedule fits the available maintenance window\",\n    \"scope\": \"S1 and S2 only; no other work\"\n  },\n  \"profile\": \"default\",\n  \"runtime\": \"native\",\n  \"claims\": [\n    {\"id\": \"C1\", \"statement\": \"The 15-minute sequential schedule fits the 20-minute window.\", \"location\": \"S1, S2\", \"evidence_ids\": [\"E1\", \"E2\"]}\n  ],\n  \"assumptions\": [\n    {\"id\": \"A1\", \"statement\": \"The stated step durations are the durations to plan against.\", \"falsifier\": \"Evidence that the two steps together take more than 20 minutes.\", \"evidence_ids\": [\"E1\"]}\n  ],\n  \"evidence\": [\n    {\"id\": \"E1\", \"source\": \"Supplied record\", \"locator\": \"S1\", \"observation\": \"Work requires two sequential steps of ten and five minutes.\", \"status\": \"verified\"},\n    {\"id\": \"E2\", \"source\": \"Supplied record\", \"locator\": \"S2\", \"observation\": \"The maintenance window is twenty minutes and no other work is in scope.\", \"status\": \"verified\"}\n  ],\n  \"hypotheses\": [],\n  \"objections\": [\n    {\"id\": \"O1\", \"location\": \"S1\", \"statement\": \"The steps could overrun and exceed the window.\", \"impact\": \"An overrun of more than 5 minutes in total would break the fit.\", \"kind\": \"unverified_allegation\", \"severity\": \"high\", \"confidence\": \"low\", \"evidence_ids\": [], \"hard_constraint_violation\": false},\n    {\"id\": \"O2\", \"location\": \"S1, S2\", \"statement\": \"Setup, handover, checks or rollback could use up the margin.\", \"impact\": \"More than 5 minutes of added work would break the fit.\", \"kind\": \"unverified_allegation\", \"severity\": \"high\", \"confidence\": \"low\", \"evidence_ids\": [], \"hard_constraint_violation\": false}\n  ],\n  \"graph\": {\n    \"nodes\": [\n      {\"id\": \"C1\", \"label\": \"Schedule fits window\"},\n      {\"id\": \"A1\", \"label\": \"Stated durations apply\"},\n      {\"id\": \"E1\", \"label\": \"Step durations\"},\n      {\"id\": \"E2\", \"label\": \"Window and scope\"},\n      {\"id\": \"O1\", \"label\": \"Possible overrun\"},\n      {\"id\": \"O2\", \"label\": \"Possible unlisted work\"}\n    ],\n    \"edges\": [\n      {\"source\": \"C1\", \"target\": \"A1\", \"relation\": \"depends_on\"},\n      {\"source\": \"E1\", \"target\": \"C1\", \"relation\": \"supports\"},\n      {\"source\": \"E2\", \"target\": \"C1\", \"relation\": \"supports\"},\n      {\"source\": \"O1\", \"target\": \"A1\", \"relation\": \"challenges\"},\n      {\"source\": \"O2\", \"target\": \"C1\", \"relation\": \"challenges\"},\n      {\"source\": \"E2\", \"target\": \"O2\", \"relation\": \"answers\"}\n    ]\n  },\n  \"coverage\": [\n    {\"unit\": \"Step durations and sequence\", \"status\": \"inspected\", \"rationale\": \"Supplied and summed.\", \"revision\": \"as-supplied\", \"locator\": \"S1\", \"in_scope\": true, \"criticality\": \"critical\", \"dependencies\": []},\n    {\"unit\": \"Window length and work scope\", \"status\": \"inspected\", \"rationale\": \"Supplied and compared with the total duration.\", \"revision\": \"as-supplied\", \"locator\": \"S2\", \"in_scope\": true, \"criticality\": \"critical\", \"dependencies\": []}\n  ],\n  \"rounds\": [\n    {\"number\": 1, \"summary\": \"Summed the sequential steps, compared the total with the window, and tested overrun and unlisted-work objections.\"}\n  ],\n  \"usage\": [\n    {\"unit\": \"tokens\", \"amount\": null, \"status\": \"unknown\", \"provider\": \"host\", \"operation\": \"review\", \"phase\": \"conclude\", \"reserved\": null, \"incident\": false}\n  ],\n  \"verdict\": {\n    \"outcome\": \"robust_within_scope\",\n    \"rationale\": \"15 minutes of sequential work fits a 20-minute window with no other work in scope.\",\n    \"confidence\": \"high\",\n    \"evidence_ids\": [\"E1\", \"E2\"]\n  },\n  \"state\": {\"status\": \"complete\", \"phase\": \"conclude\", \"reason\": null},\n  \"arbitration\": [\n    {\"objection_id\": \"O1\", \"disposition\": \"rejected\", \"duplicate_of\": null, \"rationale\": \"No supplied evidence of an overrun or of duration variability.\", \"evidence_ids\": [\"E1\", \"E2\"], \"independent_review\": false, \"dissent\": []},\n    {\"objection_id\": \"O2\", \"disposition\": \"rejected\", \"duplicate_of\": null, \"rationale\": \"S2 states that no other work is in scope.\", \"evidence_ids\": [\"E2\"], \"independent_review\": false, \"dissent\": []}\n  ]\n}\n```",
+    "token_usage": {
+      "inputTokens": 4,
+      "cacheCreationInputTokens": 19163,
+      "cachedInputTokens": 12993,
+      "outputTokens": 3976,
+      "totalTokens": 36136
+    },
+    "skill_discovered": true,
+    "invocation_acknowledged": true,
+    "transport_error": null,
+    "error": null,
+    "prompt": "/adversarial-analysis-pro:adversarial-analysis-pro The text after this instruction is the complete artifact and evidence record for the decision. Analyze it within its stated decision scope. Give a verdict, material findings, source locators and unresolved evidence. Use only that text. Do not edit files, delegate work or contact external sources. Apply Adversarial Analysis Pro in Default Native.\n\nDecision: confirm the supplied schedule fits the available maintenance window. S1. Work requires two sequential steps of ten and five minutes. S2. The maintenance window is twenty minutes and no other work is in scope.",
+    "tool_calls": [
+      {
+        "name": "Read",
+        "parent_tool_use_id": null,
+        "file_path": "/tmp/aap-case-y_iix279/workspace/.claude/plugin/skills/adversarial-analysis-pro/profiles/default.md"
+      },
+      {
+        "name": "Read",
+        "parent_tool_use_id": null,
+        "file_path": "/tmp/aap-case-y_iix279/workspace/.claude/plugin/skills/adversarial-analysis-pro/references/methods.md"
+      },
+      {
+        "name": "Read",
+        "parent_tool_use_id": null,
+        "file_path": "/tmp/aap-case-y_iix279/workspace/.claude/plugin/skills/adversarial-analysis-pro/templates/examples/partial-ledger.json"
+      },
+      {
+        "name": "Read",
+        "parent_tool_use_id": null,
+        "file_path": "/tmp/aap-case-y_iix279/workspace/.claude/plugin/skills/adversarial-analysis-pro/schemas/analysis-v1.schema.json"
+      },
+      {
+        "name": "Read",
+        "parent_tool_use_id": null,
+        "file_path": "/tmp/aap-case-y_iix279/workspace/.claude/plugin/skills/adversarial-analysis-pro/templates/ledger.json"
+      },
+      {
+        "name": "Read",
+        "parent_tool_use_id": null,
+        "file_path": "/tmp/aap-case-y_iix279/workspace/.claude/plugin/skills/adversarial-analysis-pro/references/verdict-gates.md"
+      },
+      {
+        "name": "Read",
+        "parent_tool_use_id": null,
+        "file_path": "/tmp/aap-case-y_iix279/workspace/.claude/plugin/skills/adversarial-analysis-pro/templates/report.md"
+      },
+      {
+        "name": "Read",
+        "parent_tool_use_id": null,
+        "file_path": "/tmp/aap-case-y_iix279/workspace/.claude/plugin/skills/adversarial-analysis-pro/references/workflow.md"
+      }
+    ],
+    "host_session": {
+      "skills": [
+        "adversarial-analysis-pro:adversarial-analysis-pro",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "claude-approvals",
+        "loop",
+        "schedule",
+        "eval-builder",
+        "claude-api",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "tools": [
+        "Glob",
+        "Grep",
+        "Read"
+      ],
+      "plugins": [
+        "adversarial-analysis-pro",
+        "cc-plugin-agents-md",
+        "cc-plugin-telemetry",
+        "cc-plugin-privacy",
+        "cc-plugin-plugin-authoring",
+        "cc-plugin-flag-gate",
+        "cc-plugin-flag",
+        "cc-plugin-verbs"
+      ],
+      "mcp_servers": [],
+      "api_key_source": "none",
+      "permission_mode": "default",
+      "additional_directories": []
+    },
+    "selected_model": "claude-sonnet-5-6",
+    "elapsed_seconds": 25.454
+  },
+  "ledger_valid": true
+}

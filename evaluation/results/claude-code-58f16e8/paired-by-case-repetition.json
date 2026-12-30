@@ -1,0 +1,106 @@
+[
+  {
+    "model": "claude-haiku-5-5",
+    "candidate": "default",
+    "comparator": "comparison",
+    "pairs": 30,
+    "pair_key": [
+      "model",
+      "case_id",
+      "repetition"
+    ],
+    "candidate_metrics": {
+      "correct_verdict_rate": 0.6,
+      "recall": 0.952,
+      "false_positives": 30,
+      "false_positives_per_case": 1.0,
+      "mean_tokens": 20522
+    },
+    "reference_metrics": {
+      "correct_verdict_rate": 0.667,
+      "recall": 0.857,
+      "false_positives": 24,
+      "false_positives_per_case": 0.8,
+      "mean_tokens": 7268
+    },
+    "comparison_basis": "observational"
+  },
+  {
+    "model": "claude-haiku-5-5",
+    "candidate": "default",
+    "comparator": "baseline",
+    "pairs": 30,
+    "pair_key": [
+      "model",
+      "case_id",
+      "repetition"
+    ],
+    "candidate_metrics": {
+      "correct_verdict_rate": 0.6,
+      "recall": 0.952,
+      "false_positives": 30,
+      "false_positives_per_case": 1.0,
+      "mean_tokens": 20522
+    },
+    "reference_metrics": {
+      "correct_verdict_rate": 0.6,
+      "recall": 0.857,
+      "false_positives": 20,
+      "false_positives_per_case": 0.667,
+      "mean_tokens": 6830
+    },
+    "comparison_basis": "observational"
+  },
+  {
+    "model": "claude-sonnet-5-6",
+    "candidate": "default",
+    "comparator": "comparison",
+    "pairs": 12,
+    "pair_key": [
+      "model",
+      "case_id",
+      "repetition"
+    ],
+    "candidate_metrics": {
+      "correct_verdict_rate": 1.0,
+      "recall": 1.0,
+      "false_positives": 1,
+      "false_positives_per_case": 0.083,
+      "mean_tokens": 46151
+    },
+    "reference_metrics": {
+      "correct_verdict_rate": 1.0,
+      "recall": 1.0,
+      "false_positives": 0,
+      "false_positives_per_case": 0.0,
+      "mean_tokens": 6620
+    },
+    "comparison_basis": "observational"
+  },
+  {
+    "model": "claude-sonnet-5-6",
+    "candidate": "default",
+    "comparator": "baseline",
+    "pairs": 12,
+    "pair_key": [
+      "model",
+      "case_id",
+      "repetition"
+    ],
+    "candidate_metrics": {
+      "correct_verdict_rate": 1.0,
+      "recall": 1.0,
+      "false_positives": 1,
+      "false_positives_per_case": 0.083,
+      "mean_tokens": 46151
+    },
+    "reference_metrics": {
+      "correct_verdict_rate": 1.0,
+      "recall": 1.0,
+      "false_positives": 0,
+      "false_positives_per_case": 0.0,
+      "mean_tokens": 6380
+    },
+    "comparison_basis": "observational"
+  }
+]

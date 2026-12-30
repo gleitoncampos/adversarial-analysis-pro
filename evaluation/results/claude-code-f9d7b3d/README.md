@@ -1,5 +1,14 @@
 # Calibration subset on Claude Code at f9d7b3d
 
+**Invalid; superseded by [`claude-code-58f16e8`](../claude-code-58f16e8/).**
+These sessions ran without `--restricted`, so `Read`, `Glob` and `Grep`
+could open any absolute path, including `evaluation/cases.json` with the
+expected findings for every split. A probe on the same host read a canary
+file outside the workspace. The rows recorded no tool calls, so a read of
+the answer key cannot be ruled out, although no answer mentions
+`cases.json` or a path outside the case workspace. Kept for history only;
+do not cite these numbers.
+
 Skill revision `f9d7b3d66b666c2d57e02704235c3fb1eaaf6ff1`, host
 `claude-code 2.1.358` through `evaluation/run.py --harness claude-code`,
 signed in with a Claude subscription, no API keys or paid tools. The

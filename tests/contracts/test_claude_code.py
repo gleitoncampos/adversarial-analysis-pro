@@ -117,6 +117,12 @@ class ClaudeCodeRunnerTests(unittest.TestCase):
             dict(name="Read", parent_tool_use_id=None, file_path="/tmp/x/notes.md"),
             dict(name="Read", parent_tool_use_id="t1", pattern="*.json")])
 
+    def test_tool_trace_drops_untraced_inputs(self):
+        script = [init(), tool_use("m1", file_path="/tmp/x/notes.md", content="secret body", prompt="agent brief"),
+                  result("Answer", input_tokens=3)]
+        record, _ = self.execute(script)
+        self.assertEqual(record["tool_calls"], [dict(name="Read", parent_tool_use_id=None, file_path="/tmp/x/notes.md")])
+
     def test_ceiling_is_inclusive(self):
         script = [init(), assistant("m1", "Answer", input_tokens=100), result("Answer", model_total=100, input_tokens=100)]
         record, _ = self.execute(script, token_ceiling=100)

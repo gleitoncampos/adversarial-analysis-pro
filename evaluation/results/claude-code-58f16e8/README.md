@@ -3,8 +3,10 @@
 Skill revision `58f16e8da689056e27cf62191f6f18f79ca48242`, host
 `claude-code 2.1.358` through `evaluation/run.py --harness claude-code`,
 signed in with a Claude subscription, no API keys or paid tools. The
-packaged skill files are identical to `f03b7c3`; only `evaluation/`
-changed. Archive digest
+packaged skill files match `f03b7c3` except
+`references/compatibility.md`, which gained the Claude Code rows and one
+reworded sentence about the headless runner (+3/-1, from `1cf63cb`); no
+instruction file changed. Archive digest
 `4afc6de1bd96888edc9fc360139ff0d772f548eca0cb21c9afbc0e9fcbad92f9`.
 Split: `calibration` only. Raw prompts, answers and grader notes stay out
 of the repository; this directory holds aggregate metrics and the two

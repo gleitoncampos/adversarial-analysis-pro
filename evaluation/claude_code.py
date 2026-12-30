@@ -22,15 +22,25 @@ API_ENVIRONMENT = ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CLAUDE_CODE_USE
 TRACED_INPUTS = ("file_path", "path", "pattern", "subagent_type")
 
 
+# --restricted ignores project skills, so the archive is loaded as a local plugin, whose skills are namespaced.
+PLUGIN_SKILL = f"{SKILL_NAME}:{SKILL_NAME}"
+
+
+def plugin_directory(cwd):
+    # Inside the workspace, so the confined file tools can still read the packaged files.
+    return cwd / ".claude" / "plugin"
+
+
 def install_skill(package, cwd):
-    target = cwd / ".claude" / "skills"
-    target.mkdir(parents=True)
+    plugin = plugin_directory(cwd)
+    (plugin / ".claude-plugin").mkdir(parents=True)
+    (plugin / ".claude-plugin" / "plugin.json").write_text(json.dumps({"name": SKILL_NAME}), encoding="utf-8")
     with ZipFile(BytesIO(package)) as archive:
-        archive.extractall(target)
-    return target / SKILL_NAME / "SKILL.md"
+        archive.extractall(plugin / "skills")
+    return plugin / "skills" / SKILL_NAME / "SKILL.md"
 
 
-def command(arm, model, prompt, effort=None):
+def command(arm, model, prompt, effort=None, plugin=None):
     tools = NATIVE_TOOLS + (",Agent" if arm == "multiagent" else "")
     arguments = [
         "claude", "-p", prompt, "--model", model, "--output-format", "stream-json", "--verbose",
@@ -40,6 +50,8 @@ def command(arm, model, prompt, effort=None):
         "--restricted",
         "--tools", tools, "--allowed-tools", tools, "--permission-prompts", "none",
     ]
+    if plugin is not None:
+        arguments += ["--plugin-dir", str(plugin)]
     if effort is not None:
         arguments += ["--effort", effort]
     return arguments
@@ -150,9 +162,10 @@ def run_case(case, arm, model, package, revision, host, timeout, token_ceiling=N
             prompt = build_prompt(arm, case["artifact"])
             if uses_skill:
                 # Explicit invocation, the counterpart of the Codex structured skill input.
-                prompt = f"/{SKILL_NAME} " + prompt
+                prompt = f"/{PLUGIN_SKILL} " + prompt
             record["prompt"] = prompt
-            session = ClaudeProcess(command(arm, model, prompt, effort), cwd, timeout)
+            plugin = plugin_directory(cwd) if uses_skill else None
+            session = ClaudeProcess(command(arm, model, prompt, effort, plugin), cwd, timeout)
             parent, streamed, results, initialized = {}, {}, [], False
             record["tool_calls"] = []
             while True:
@@ -165,7 +178,7 @@ def run_case(case, arm, model, package, revision, host, timeout, token_ceiling=N
                     record["host_session"] = host_session(message)
                     if message.get("apiKeySource") != "none":
                         raise ExecutionError("Claude Code session would bill an API key: " + str(message.get("apiKeySource")))
-                    listed = SKILL_NAME in (message.get("skills") or [])
+                    listed = PLUGIN_SKILL in (message.get("skills") or [])
                     if listed != uses_skill:
                         raise ExecutionError("Isolated skill discovery did not match the assigned arm")
                     record["skill_discovered"] = listed

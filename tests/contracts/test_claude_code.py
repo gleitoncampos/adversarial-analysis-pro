@@ -44,7 +44,7 @@ class ScriptedProcess:
 
     def __init__(self, arguments, cwd, timeout):
         self.arguments, self.cwd = arguments, cwd
-        self.skill_installed = (cwd / ".claude" / "skills" / run.SKILL_NAME / "SKILL.md").is_file()
+        self.skill_installed = (claude_code.plugin_directory(cwd) / "skills" / run.SKILL_NAME / "SKILL.md").is_file()
         self.pending = list(self.script)
         self.closed = False
         ScriptedProcess.instances.append(self)
@@ -66,13 +66,13 @@ class ClaudeCodeRunnerTests(unittest.TestCase):
         return record, ScriptedProcess.instances[0]
 
     def test_native_skill_arm_installs_and_invokes_the_skill_explicitly(self):
-        script = [init([run.SKILL_NAME]), assistant("m1", "Draft", input_tokens=10, output_tokens=5),
+        script = [init([claude_code.PLUGIN_SKILL]), assistant("m1", "Draft", input_tokens=10, output_tokens=5),
                   result("Final", model_total=15, input_tokens=10, output_tokens=5)]
         record, process = self.execute(script, arm="default", effort="medium")
         self.assertEqual(record["status"], "completed")
         self.assertEqual(record["answer"], "Final")
         self.assertTrue(process.skill_installed)
-        self.assertTrue(record["prompt"].startswith(f"/{run.SKILL_NAME} "))
+        self.assertTrue(record["prompt"].startswith(f"/{claude_code.PLUGIN_SKILL} "))
         self.assertIn("Default Native", record["prompt"])
         self.assertIs(record["skill_discovered"], True)
         self.assertEqual(record["selected_model"], "claude-test")
@@ -85,7 +85,8 @@ class ClaudeCodeRunnerTests(unittest.TestCase):
         self.assertIn("--strict-mcp-config", arguments)
         self.assertTrue(process.closed)
         self.assertEqual(record["host_session"]["plugins"], ["builtin-plugin"])
-        self.assertEqual(record["host_session"]["skills"], [run.SKILL_NAME])
+        self.assertEqual(record["host_session"]["skills"], [claude_code.PLUGIN_SKILL])
+        self.assertEqual(arguments[arguments.index("--plugin-dir") + 1], str(claude_code.plugin_directory(process.cwd)))
         self.assertEqual(record["host_session"]["api_key_source"], "none")
 
     def test_command_confines_and_isolates_the_session(self):
@@ -122,7 +123,7 @@ class ClaudeCodeRunnerTests(unittest.TestCase):
         self.assertEqual(record["status"], "completed")
 
     def test_live_ceiling_counts_streamed_sub_agent_usage(self):
-        script = [init([run.SKILL_NAME]), assistant("p1", "Spawning", input_tokens=20),
+        script = [init([claude_code.PLUGIN_SKILL]), assistant("p1", "Spawning", input_tokens=20),
                   assistant("sub", "Sub-agent text", parent="t1", input_tokens=500), result("Never read", input_tokens=20)]
         record, process = self.execute(script, arm="multiagent", token_ceiling=100)
         self.assertEqual(record["status"], "budget_exceeded")
@@ -138,12 +139,13 @@ class ClaudeCodeRunnerTests(unittest.TestCase):
         self.assertFalse(process.skill_installed)
         self.assertEqual(record["prompt"], run.build_prompt("baseline", CASE["artifact"]))
         self.assertNotIn("--effort", process.arguments)
+        self.assertNotIn("--plugin-dir", process.arguments)
         self.assertEqual(record["token_usage"]["cachedInputTokens"], 7)
         self.assertEqual(record["token_usage"]["totalTokens"], 12)
         self.assertIsNone(record["skill_archive_sha256"])
 
     def test_discovery_mismatch_fails_the_attempt(self):
-        record, _ = self.execute([init([run.SKILL_NAME]), result("Answer")])
+        record, _ = self.execute([init([claude_code.PLUGIN_SKILL]), result("Answer")])
         self.assertEqual(record["status"], "failed")
         self.assertIn("discovery", record["error"])
         record, _ = self.execute([init(), result("Answer")], arm="light")
@@ -166,7 +168,7 @@ class ClaudeCodeRunnerTests(unittest.TestCase):
                    "description": "Critic"}
         done = {"type": "system", "subtype": "task_notification", "task_id": "a1", "tool_use_id": "t1",
                 "status": "completed", "summary": "agent text"}
-        script = [init([run.SKILL_NAME]), started, done,
+        script = [init([claude_code.PLUGIN_SKILL]), started, done,
                   assistant("sub", "Sub-agent text", parent="t1", input_tokens=50),
                   result("Waiting for agents", input_tokens=20), result("Final verdict", model_total=100, input_tokens=30)]
         record, process = self.execute(script, arm="multiagent", token_ceiling=90)

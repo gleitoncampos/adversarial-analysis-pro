@@ -28,6 +28,43 @@ and retains failures with their error and elapsed time. A missing usage
 event yields a null value. Failed turns cause a nonzero exit and stay
 outside behavioral scoring.
 
+### Claude Code harness
+
+Add `--harness claude-code` to run every attempt in a fresh headless
+Claude Code session (`claude -p` with stream JSON) instead of the Codex
+app-server, using the signed-in Claude Code account. Each session runs
+with `--restricted`, which confines `Read`, `Glob` and `Grep` to the case
+workspace and also skips user, project and local settings, so no user
+plugins, hooks, MCP servers or `CLAUDE.md` load. Tools are limited to
+`Read`, `Glob` and `Grep` (plus `Agent` for the `multiagent` arm). For
+skill arms the runner installs the same archive as a local plugin under
+the workspace's `.claude/plugin/` and passes it with `--plugin-dir`;
+`--restricted` does not discover `.claude/skills/`. The skill is then
+namespaced, and skill arms start with
+`/adversarial-analysis-pro:adversarial-analysis-pro`, the counterpart of
+the Codex structured skill input. The session init event is required:
+without it the attempt fails. The skill must be listed there for skill
+arms and absent otherwise, and `apiKeySource` must be `none`. The runner
+removes `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN` and the Bedrock,
+Vertex and Foundry switches from the child environment, so a session
+never bills an API key. Rows record `host_session` (skill, tool, plugin
+and MCP server names, API key source, permission mode, extra
+directories) and `tool_calls` (tool name, parent tool use ID and the
+path, pattern or sub-agent type inputs, never file contents). Arms,
+prompts and the remaining row fields are the same as on Codex. The
+harness enters the plan identity, and the host is recorded as
+`claude-code VERSION`.
+
+Usage differs from Codex in three ways. `totalTokens` adds input, cache
+creation, cached input and output tokens, so cached input counts as on
+Codex. `--token-ceiling` stops the session once streamed usage, parent
+and sub-agent messages together, exceeds the ceiling, and the total from
+the final result is checked again after the session ends. Sub-agent usage is
+reported only as one aggregate, `agent_token_usage.subagents`. Agent
+records keep the host task ID, tool use ID, sub-agent type and status from
+`task_started` and `task_notification` events, never prompts or agent
+text. Built-in Claude Code skills remain listed in the session.
+
 The baseline receives the same artifact. The comparison arm adds one
 simple review-and-rebuttal instruction as a separate control. Report
 that comparison as observational unless the harness actually enforces
@@ -101,7 +138,7 @@ comparator remains unmatched. Legacy runs without pairing metadata
 are retained in summary counts. Matched summaries are observational.
 Host-enforced token or cost ceilings have to be verified independently.
 
-## Clean Codex installation check
+## Clean installation check
 
 Validate discovery of a named revision or the exact release ZIP:
 
@@ -121,6 +158,15 @@ dependencies and add `--invoke-model MODEL` with an authorized model.
 This makes one model turn using a fixed synthetic case and validates the
 expected outcome and its evidence references. Discovery-only success
 and failure to invoke remain distinct from passing the live check.
+
+With `--harness claude-code`, the same check installs the archive into a
+clean Claude Code project and runs the case in a headless session. Claude
+Code lists skills only in the init event of a model session, so this
+harness requires `--invoke-model` and reports discovery from that session:
+
+```sh
+python3 -m evaluation.smoke_install --harness claude-code --archive candidate.zip --invoke-model MODEL --timeout 600
+```
 
 ## Workload preflight
 

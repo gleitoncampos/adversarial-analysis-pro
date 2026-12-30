@@ -1,4 +1,4 @@
-"""Run synthetic review cases in fresh Codex app-server threads."""
+"""Run synthetic review cases in fresh Codex app-server threads or Claude Code sessions."""
 import argparse
 from hashlib import sha256
 from io import BytesIO
@@ -135,9 +135,8 @@ def agent_record(item):
     return entry
 
 
-def run_case(case, arm, model, package, revision, host, timeout, token_ceiling=None, effort=None):
-    started = monotonic()
-    record = dict(
+def base_record(case, arm, model, package, revision, host, token_ceiling, effort):
+    return dict(
         case_id=case["id"], case_definition_sha256=case_definition_digest(case),
         family=case["family"], arm=arm, model=model, host=host,
         skill_revision=revision if arm in ARMS[2:] else None,
@@ -147,6 +146,22 @@ def run_case(case, arm, model, package, revision, host, timeout, token_ceiling=N
         status="failed", answer=None, token_usage=None, skill_discovered=None,
         invocation_acknowledged=False, transport_error=None, error=None,
     )
+
+
+def build_prompt(arm, artifact):
+    prompt = COMMON
+    if arm == "multiagent":
+        prompt = MULTIAGENT + " Apply Adversarial Analysis Pro in Default Multiagent." + SPAWN
+    elif arm in ARMS[2:]:
+        prompt += f" Apply Adversarial Analysis Pro in {arm.title()} Native."
+    elif arm == "comparison":
+        prompt += " Examine the strongest interpretation, challenge it once, and check each material objection against evidence."
+    return prompt + "\n\n" + artifact
+
+
+def run_case(case, arm, model, package, revision, host, timeout, token_ceiling=None, effort=None):
+    started = monotonic()
+    record = base_record(case, arm, model, package, revision, host, token_ceiling, effort)
     with TemporaryDirectory(prefix="aap-case-") as directory:
         root = Path(directory)
         cwd = root / "workspace"
@@ -172,14 +187,7 @@ def run_case(case, arm, model, package, revision, host, timeout, token_ceiling=N
             thread = session.response(3)
             thread_id = thread["thread"]["id"]
             record["selected_model"] = thread.get("model")
-            prompt = COMMON
-            if arm == "multiagent":
-                prompt = MULTIAGENT + " Apply Adversarial Analysis Pro in Default Multiagent." + SPAWN
-            elif arm in ARMS[2:]:
-                prompt += f" Apply Adversarial Analysis Pro in {arm.title()} Native."
-            elif arm == "comparison":
-                prompt += " Examine the strongest interpretation, challenge it once, and check each material objection against evidence."
-            prompt += "\n\n" + case["artifact"]
+            prompt = build_prompt(arm, case["artifact"])
             record["prompt"] = prompt
             inputs = [{"type": "text", "text": prompt, "text_elements": []}]
             if skill_path:
@@ -264,10 +272,12 @@ def main():
                         help="Interrupt a turn once observed cumulative tokens exceed this value")
     parser.add_argument("--effort", help="Reasoning effort sent with every turn, as advertised by the model")
     parser.add_argument("--output", type=Path)
-    parser.add_argument("--plan-only", action="store_true", help="Print the workload without launching Codex")
+    parser.add_argument("--plan-only", action="store_true", help="Print the workload without launching the host")
     parser.add_argument("--max-attempts", type=int, help="Reject plans with more attempts than this cap")
     parser.add_argument("--stop-on-failure", action="store_true", help="Stop after retaining the first failure")
     parser.add_argument("--resume-from", type=Path, help="Copy verified prior rows and run only the remaining attempts")
+    parser.add_argument("--harness", choices=("codex", "claude-code"), default="codex",
+                        help="Host CLI that runs each attempt in a fresh session")
     args = parser.parse_args()
     if args.plan_only and args.resume_from is not None:
         parser.error("--resume-from applies only to benchmark execution")
@@ -288,11 +298,18 @@ def main():
         split=args.split, skill_revision=pinned_revision,
         skill_archive_sha256=sha256(package).hexdigest(), stop_on_failure=args.stop_on_failure,
     )
+    if args.harness != "codex":
+        # Only non-default harnesses enter the identity, so existing Codex plan IDs stay valid.
+        plan["harness"] = args.harness
     plan_id = case_definition_digest(plan)
     if args.plan_only:
         print(json.dumps(dict(plan_id=plan_id, **plan), indent=2))
         return
-    host = codex_version()
+    if args.harness == "claude-code":
+        from evaluation import claude_code
+        execute, host = claude_code.run_case, claude_code.claude_version()
+    else:
+        execute, host = run_case, codex_version()
     by_case = {case["id"]: case for case in cases}
     schedule = [
         dict(case_id=identifier, model=model, arm=arm, repetition=repetition, split=args.split)
@@ -310,7 +327,7 @@ def main():
             results.write(json.dumps(row, ensure_ascii=False) + "\n")
         results.flush()
         for ordinal, attempt in enumerate(schedule[len(previous):], start=len(previous) + 1):
-            row = run_case(by_case[attempt["case_id"]], attempt["arm"], attempt["model"], package,
+            row = execute(by_case[attempt["case_id"]], attempt["arm"], attempt["model"], package,
                            pinned_revision, host, args.timeout, args.token_ceiling, args.effort)
             row.update(attempt, host=host, batch_id=batch_id, run_id=str(uuid4()), plan_id=plan_id, ordinal=ordinal,
                        planned_attempts=plan["planned_attempts"])

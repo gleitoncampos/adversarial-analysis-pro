@@ -13,6 +13,8 @@ Raw answers for `ed1dc9e` are in `evaluation/results/`.
 | Codex CLI app-server | 0.178.0 | `ed1dc9e`, `.agents/skills/adversarial-analysis-pro/` | `python3 -m evaluation.smoke_install --revision COMMIT --invoke-model MODEL` | gpt-6-luna (3 turns), gpt-5.6-luna (1) | `skills/list` lists the skill; explicit `skill` input acknowledged | Missing or schema-invalid in 4 of 4 | ChatGPT accounts reject gpt-6.2-sol. Source repository: `evaluation/results/codex-native-ed1dc9e/`. |
 | Claude Code | 2.1.358 | `ed1dc9e`, `.claude/skills/adversarial-analysis-pro/` | `claude -p "/adversarial-analysis-pro PROMPT" --setting-sources project --strict-mcp-config --allowed-tools Read,Glob,Grep` | claude-sonnet-5-6 | Listed at session start; read 13 packaged files | Valid | One turn. |
 | Claude Code | 2.1.358 | same | same | claude-haiku-5-5 | Listed at session start; no packaged file read | Schema-invalid | One turn. |
+| Claude Code | 2.1.358 | `01683e1`, `.claude/skills/adversarial-analysis-pro/` | `python3 -m evaluation.smoke_install --harness claude-code --revision COMMIT --invoke-model MODEL` | claude-sonnet-5-6, claude-haiku-5-5 | Listed in the session init event for both | Valid (sonnet); no fenced JSON ledger (haiku) | One turn per model. The skill files match `f03b7c3`. |
+| Claude Code headless runner | 2.1.358 | `f9d7b3d`, `.claude/skills/adversarial-analysis-pro/` | `python evaluation/run.py --harness claude-code --arm baseline --arm comparison --arm default` | claude-haiku-5-5 (30 cases), claude-sonnet-5-6 (12) | Listed in 42 of 42 Default sessions, absent from 84 of 84 control sessions | Not checked; blind-graded verdicts and findings instead | Calibration split only, outside the frozen plan. Source repository: `evaluation/results/claude-code-f9d7b3d/`. |
 | Kiro CLI | 2.34.0 | `ed1dc9e`, `.kiro/skills/adversarial-analysis-pro/` plus a local agent with `"resources": ["skill://.kiro/skills/**/SKILL.md"]` | `kiro-cli chat --no-interactive --agent AGENT --model MODEL PROMPT` | claude-haiku-4.5, claude-sonnet-4.5 | Not listed without the agent resource; listed and loaded through `disclose_context` with it | Missing (haiku), schema-invalid (sonnet) | User-level steering and skills still load, so the session is not fully clean. |
 | Codex CLI app-server | 0.172.0-alpha.2 | `853795d`, `.agents/skills/adversarial-analysis-pro/` | as above | n/a | `skills/list` discovers the pinned skill | Not reached | CLI proxy returned HTTP 403 and the app-server probe timed out. |
 | Codex managed collaboration | Exact backend build unavailable | `853795d` and `bf7a93e`, skill read manually in fresh threads | n/a | GPT-6.2 Sol | Manual reading only | Valid in 4 of 4 for `bf7a93e` | Native loader untested on this path. |
@@ -43,7 +45,7 @@ artifacts. The script checks package layout, essential assets, skill
 name and version and prints a digest. Preserve the candidate and digest.
 Install this ZIP into a clean skill directory supported by the host,
 then verify discovery and run a full synthetic Default Native case.
-The Codex headless runner builds and installs the same candidate archive
+The headless runner, on Codex or Claude Code, builds and installs the same candidate archive
 from the specified commit. Record command, host and model
 versions, raw outputs, referenced files and failures. Only claim support
 for the host and workflow observed. Use the same validated candidate for

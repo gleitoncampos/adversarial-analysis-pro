@@ -106,6 +106,11 @@ denominator reports null. Run `python3 evaluation/score.py runs.jsonl
 adjudications.jsonl`. Tokens remain separate from any measured costs
 added with a provider and unit. The scorer uses actual observed token
 rows for its efficiency metric and keeps failed or unscored rows visible.
+Each summary also reports false positives per scored row, the mean of
+those observed token totals, and `by_family` and `by_repetition` counts
+of scored rows, correct verdicts, true and false positives and false
+negatives, so small strata stay visible. Summaries never pool rows with
+a different `token_ceiling` or `effort`.
 
 ## Blinded adjudication and matched summaries
 
@@ -132,7 +137,9 @@ python3 evaluation/score.py runs.jsonl reviews.jsonl --paired comparison
 ```
 
 Each pair must share batch, split, case definition, requested and
-selected model, host, runtime and repetition. Skill revisions are
+selected model, host, runtime and repetition, plus the same
+`token_ceiling` and `effort`, so a comparison under unequal budgets stays
+unmatched. Skill revisions are
 reported separately. A candidate without a completed and adjudicated
 comparator remains unmatched. Legacy runs without pairing metadata
 are retained in summary counts. Matched summaries are observational.

@@ -232,6 +232,31 @@ class ScoringTests(unittest.TestCase):
         self.assertIsNone(result["scores"]["coverage"])
         self.assertEqual(result["measured_cost"], [])
 
+    def test_reports_counts_by_family_and_repetition_and_observed_consumption(self):
+        from evaluation.score import summarize
+        common = dict(model="test", arm="default", split="calibration", status="completed", elapsed_seconds=1)
+        runs = [
+            dict(common, case_id="a", family="f1", repetition=1, token_usage={"totalTokens": 1000}),
+            dict(common, case_id="a", family="f1", repetition=2, token_usage={"totalTokens": 3000}),
+            dict(common, case_id="b", family="f2", repetition=1, token_usage=None),
+        ]
+        review = dict(model="test", arm="default", split="calibration", observed_verdict="defect",
+                      severity=[1, 1], confidence=[1, 1], traceability=[1, 1], coverage=[1, 1])
+        reviews = [
+            dict(review, case_id="a", repetition=1, verdict_correct=True, true_positives=1, false_positives=0, false_negatives=0),
+            dict(review, case_id="a", repetition=2, verdict_correct=False, true_positives=0, false_positives=2, false_negatives=1),
+            dict(review, case_id="b", repetition=1, verdict_correct=True, true_positives=1, false_positives=1, false_negatives=1),
+        ]
+        result = summarize(runs, reviews)[0]
+        self.assertEqual(result["false_positives_per_scored"], 1)
+        self.assertEqual((result["token_rows"], result["mean_observed_tokens"]), (2, 2000))
+        self.assertEqual(result["by_family"], [
+            dict(family="f1", scored=2, correct_verdicts=1, true_positives=1, false_positives=2, false_negatives=1, recall=0.5),
+            dict(family="f2", scored=1, correct_verdicts=1, true_positives=1, false_positives=1, false_negatives=1, recall=0.5),
+        ])
+        self.assertEqual([(entry["repetition"], entry["scored"], entry["correct_verdicts"]) for entry in result["by_repetition"]],
+                         [(1, 2, 2), (2, 1, 0)])
+
     def test_budget_exceeded_rows_stay_failed_and_unscored(self):
         from evaluation.score import summarize
         common = dict(case_id="s1", model="test", arm="multiagent", runtime="multiagent", split="calibration")

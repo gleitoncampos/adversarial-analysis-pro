@@ -1,4 +1,4 @@
-"""Check a verified archive in a clean Codex project and optionally invoke it."""
+"""Check a verified archive in a clean Codex or Claude Code project and optionally invoke it."""
 import argparse
 from hashlib import sha256
 import json
@@ -61,9 +61,12 @@ def main():
     source.add_argument("--revision")
     parser.add_argument("--invoke-model", help="Explicitly authorize one Default Native test turn")
     parser.add_argument("--timeout", type=int, default=30)
+    parser.add_argument("--harness", choices=("codex", "claude-code"), default="codex")
     args = parser.parse_args()
     if args.timeout < 1:
         parser.error("Timeout must be positive")
+    if args.harness == "claude-code" and not args.invoke_model:
+        parser.error("Claude Code reports discovery only inside a model session; add --invoke-model")
     if args.invoke_model:
         try:
             from jsonschema import ValidationError
@@ -75,17 +78,24 @@ def main():
     else:
         revision, package = build_package(ROOT, args.revision)
     version = verify_package(package)
-    host = subprocess.check_output(["codex", "--version"], text=True).strip()
+    if args.harness == "claude-code":
+        from . import claude_code
+        host, execute = claude_code.claude_version(), claude_code.run_case
+    else:
+        host, execute = subprocess.check_output(["codex", "--version"], text=True).strip(), run_case
     result = dict(
         archive_sha256=sha256(package).hexdigest(), revision=revision, skill_version=version,
         host=host, discovered=False, invocation="not_requested", status="failed",
     )
     try:
-        result["discovered"] = clean_discovery(package, args.timeout)
+        if args.harness == "codex":
+            result["discovered"] = clean_discovery(package, args.timeout)
         if args.invoke_model:
             result["invocation"] = "failed"
-            turn = run_case(SYNTHETIC_CASE, "default", args.invoke_model, package, revision, host, args.timeout)
+            turn = execute(SYNTHETIC_CASE, "default", args.invoke_model, package, revision, host, args.timeout)
             result["turn"] = turn
+            # Claude Code lists project skills in the session init event, inside the same clean project.
+            result["discovered"] = result["discovered"] or bool(turn["skill_discovered"])
             if turn["status"] != "completed":
                 raise ExecutionError(turn["error"] or "Native turn did not complete")
             if not turn["skill_discovered"] or not turn["invocation_acknowledged"]:

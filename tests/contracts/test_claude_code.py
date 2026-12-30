@@ -157,5 +157,41 @@ class HarnessSelectionTests(unittest.TestCase):
         self.assertNotEqual(codex_row["plan_id"], claude_row["plan_id"])
 
 
+class ClaudeSmokeInstallTests(unittest.TestCase):
+    def smoke(self, *extra, turn=None):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        from evaluation import smoke_install
+        output = StringIO()
+        args = ["smoke_install", "--revision", "853795d", "--harness", "claude-code", *extra]
+        with patch("sys.argv", args), patch.object(claude_code, "claude_version", return_value="claude-code fixture"), \
+             patch.object(claude_code, "run_case", return_value=turn) as execute, \
+             patch.object(smoke_install, "clean_discovery", side_effect=AssertionError("Codex used")), \
+             redirect_stdout(output):
+            with self.assertRaises(SystemExit) as exit_status:
+                smoke_install.main()
+        return exit_status.exception.code, output.getvalue(), execute
+
+    def test_claude_smoke_validates_the_ledger_without_codex(self):
+        answer = (run.ROOT / "evaluation/results/candidate-bf7a93e/candidate-01.md").read_text(encoding="utf-8")
+        turn = dict(status="completed", skill_discovered=True, invocation_acknowledged=True, answer=answer, error=None)
+        code, output, execute = self.smoke("--invoke-model", "claude-test", turn=turn)
+        result = json.loads(output)
+        self.assertEqual(code, 0)
+        self.assertEqual((result["status"], result["discovered"], result["host"]), ("passed", True, "claude-code fixture"))
+        self.assertEqual(execute.call_args.args[1], "default")
+        failed = dict(turn, answer="The plan is robust.")
+        code, output, _ = self.smoke("--invoke-model", "claude-test", turn=failed)
+        self.assertEqual((code, json.loads(output)["status"]), (1, "failed"))
+
+    def test_claude_smoke_requires_a_model_turn(self):
+        from contextlib import redirect_stderr
+        from io import StringIO
+        with redirect_stderr(StringIO()):
+            code, _, execute = self.smoke()
+        self.assertEqual(code, 2)
+        execute.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()

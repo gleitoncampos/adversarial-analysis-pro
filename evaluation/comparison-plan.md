@@ -29,7 +29,7 @@ Chosen from the calibration run in
 This replaces the thresholds frozen from
 `evaluation/results/benchmark-901ed86/`, because that calibration used an
 older skill revision and grading brief. Every arm runs on revision
-`f03b7c3` with `--token-ceiling 300000 --effort medium`. The candidate is
+`2bd3416` with `--token-ceiling 300000 --effort medium`. The candidate is
 the Default arm. The reference is the simple-review comparator, paired by
 case on the same model, host and repetition. Each criterion is judged
 separately:
@@ -50,6 +50,15 @@ quota): criterion 1 passes (1.000 against 1.000), criterion 2 passes (no
 added false positives), and criterion 3 fails (0.704 against 0.741).
 Revising the corpus, prompt or rubric requires a new calibration run and
 new thresholds.
+
+Revision `2bd3416` replaces `f03b7c3`. It adds one `SKILL.md` sentence:
+the skill files are the method and are read even when the request limits
+analysis to the supplied text. The thresholds above stay as frozen; the
+corpus, prompt and rubric are unchanged. Calibration at `2bd3416`:
+- Claude Code, in `evaluation/results/claude-code-2bd3416/`
+  (claude-haiku-5-5 on 30 cases, claude-sonnet-5-6 on 12), with no
+  threshold applied;
+- Codex on gpt-6-luna, not run yet.
 
 Keep the corpus split fixed. Preserve the separate small regression
 pilot for the v0.1.0 comparison and identify any cases promoted from

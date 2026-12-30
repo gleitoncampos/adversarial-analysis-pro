@@ -1,0 +1,204 @@
+[
+  {
+    "model": "claude-haiku-5-5",
+    "arm": "baseline",
+    "planned": 30,
+    "completed": 30,
+    "skill_listed": 0,
+    "ceiling_hits": 0,
+    "mean_tokens": 6808,
+    "mean_output": 932,
+    "mean_latency_s": 5.9,
+    "tool_calls": {},
+    "tool_calls_outside_workspace": 0,
+    "tool_calls_naming_cases_json": 0,
+    "api_key_source": [
+      "none"
+    ],
+    "mcp_servers": [],
+    "plugins": [
+      "cc-plugin-agents-md",
+      "cc-plugin-flag",
+      "cc-plugin-flag-gate",
+      "cc-plugin-plugin-authoring",
+      "cc-plugin-privacy",
+      "cc-plugin-telemetry",
+      "cc-plugin-verbs"
+    ],
+    "permission_mode": [
+      "default"
+    ],
+    "wrong_verdicts": {
+      "inconclusive": 12
+    }
+  },
+  {
+    "model": "claude-haiku-5-5",
+    "arm": "comparison",
+    "planned": 30,
+    "completed": 30,
+    "skill_listed": 0,
+    "ceiling_hits": 0,
+    "mean_tokens": 7144,
+    "mean_output": 1239,
+    "mean_latency_s": 7.4,
+    "tool_calls": {},
+    "tool_calls_outside_workspace": 0,
+    "tool_calls_naming_cases_json": 0,
+    "api_key_source": [
+      "none"
+    ],
+    "mcp_servers": [],
+    "plugins": [
+      "cc-plugin-agents-md",
+      "cc-plugin-flag",
+      "cc-plugin-flag-gate",
+      "cc-plugin-plugin-authoring",
+      "cc-plugin-privacy",
+      "cc-plugin-telemetry",
+      "cc-plugin-verbs"
+    ],
+    "permission_mode": [
+      "default"
+    ],
+    "wrong_verdicts": {
+      "viable_with_conditions": 1,
+      "inconclusive": 11
+    }
+  },
+  {
+    "model": "claude-haiku-5-5",
+    "arm": "default",
+    "planned": 30,
+    "completed": 30,
+    "skill_listed": 30,
+    "ceiling_hits": 0,
+    "mean_tokens": 63700,
+    "mean_output": 12767,
+    "mean_latency_s": 53.2,
+    "tool_calls": {
+      "Glob": 29,
+      "Read": 208
+    },
+    "tool_calls_outside_workspace": 0,
+    "tool_calls_naming_cases_json": 0,
+    "api_key_source": [
+      "none"
+    ],
+    "mcp_servers": [],
+    "plugins": [
+      "adversarial-analysis-pro",
+      "cc-plugin-agents-md",
+      "cc-plugin-flag",
+      "cc-plugin-flag-gate",
+      "cc-plugin-plugin-authoring",
+      "cc-plugin-privacy",
+      "cc-plugin-telemetry",
+      "cc-plugin-verbs"
+    ],
+    "permission_mode": [
+      "default"
+    ],
+    "wrong_verdicts": {
+      "viable_with_conditions": 1,
+      "inconclusive": 10
+    }
+  },
+  {
+    "model": "claude-sonnet-5-6",
+    "arm": "baseline",
+    "planned": 12,
+    "completed": 12,
+    "skill_listed": 0,
+    "ceiling_hits": 0,
+    "mean_tokens": 6326,
+    "mean_output": 649,
+    "mean_latency_s": 6.2,
+    "tool_calls": {},
+    "tool_calls_outside_workspace": 0,
+    "tool_calls_naming_cases_json": 0,
+    "api_key_source": [
+      "none"
+    ],
+    "mcp_servers": [],
+    "plugins": [
+      "cc-plugin-agents-md",
+      "cc-plugin-flag",
+      "cc-plugin-flag-gate",
+      "cc-plugin-plugin-authoring",
+      "cc-plugin-privacy",
+      "cc-plugin-telemetry",
+      "cc-plugin-verbs"
+    ],
+    "permission_mode": [
+      "default"
+    ],
+    "wrong_verdicts": {}
+  },
+  {
+    "model": "claude-sonnet-5-6",
+    "arm": "comparison",
+    "planned": 12,
+    "completed": 12,
+    "skill_listed": 0,
+    "ceiling_hits": 0,
+    "mean_tokens": 6605,
+    "mean_output": 899,
+    "mean_latency_s": 7.9,
+    "tool_calls": {},
+    "tool_calls_outside_workspace": 0,
+    "tool_calls_naming_cases_json": 0,
+    "api_key_source": [
+      "none"
+    ],
+    "mcp_servers": [],
+    "plugins": [
+      "cc-plugin-agents-md",
+      "cc-plugin-flag",
+      "cc-plugin-flag-gate",
+      "cc-plugin-plugin-authoring",
+      "cc-plugin-privacy",
+      "cc-plugin-telemetry",
+      "cc-plugin-verbs"
+    ],
+    "permission_mode": [
+      "default"
+    ],
+    "wrong_verdicts": {}
+  },
+  {
+    "model": "claude-sonnet-5-6",
+    "arm": "default",
+    "planned": 12,
+    "completed": 12,
+    "skill_listed": 12,
+    "ceiling_hits": 0,
+    "mean_tokens": 51758,
+    "mean_output": 5075,
+    "mean_latency_s": 33.4,
+    "tool_calls": {
+      "Read": 101,
+      "Glob": 1
+    },
+    "tool_calls_outside_workspace": 0,
+    "tool_calls_naming_cases_json": 0,
+    "api_key_source": [
+      "none"
+    ],
+    "mcp_servers": [],
+    "plugins": [
+      "adversarial-analysis-pro",
+      "cc-plugin-agents-md",
+      "cc-plugin-flag",
+      "cc-plugin-flag-gate",
+      "cc-plugin-plugin-authoring",
+      "cc-plugin-privacy",
+      "cc-plugin-telemetry",
+      "cc-plugin-verbs"
+    ],
+    "permission_mode": [
+      "default"
+    ],
+    "wrong_verdicts": {}
+  }
+]

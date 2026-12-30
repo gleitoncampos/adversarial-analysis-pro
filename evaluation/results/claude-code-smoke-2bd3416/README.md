@@ -25,6 +25,12 @@ not evidence or external sources, and are read even when the user limits
 analysis to the supplied text. The prompt and the smoke checks are
 unchanged.
 
+This sentence is an instruction change, so skill behaviour differs from
+`f03b7c3`, the revision frozen in
+[`comparison-plan.md`](../../comparison-plan.md). The final comparison will
+use the new revision after a new calibration, which has not been run yet.
+The frozen plan and its thresholds are unchanged here.
+
 ## Results
 
 | Record | Model | Tool calls | Ledger | Status |
@@ -34,7 +40,9 @@ unchanged.
 | [`smoke-claude-haiku-5-5-3.json`](smoke-claude-haiku-5-5-3.json) | claude-haiku-5-5 | 6 | robust verdict with an in-scope unit not inspected | failed |
 | [`smoke-claude-sonnet-5-6.json`](smoke-claude-sonnet-5-6.json) | claude-sonnet-5-6 | 14 | valid | passed |
 
-Every haiku turn now reads the skill files and delivers one ledger. The
+Every haiku turn now opens the profile, template, example ledger and
+schema and delivers one ledger. Not every file is read: runs 1 and 3
+skipped `references/methods.md`, which `SKILL.md` asks for. The
 two remaining failures are ledger defects that `tools/validate_analysis.py`
 rejects as designed; the checks were not relaxed. Run 2 also concluded
 `viable_with_conditions`, which the smoke would reject next. These are

@@ -28,8 +28,9 @@ unchanged.
 This sentence is an instruction change, so skill behaviour differs from
 `f03b7c3`, the revision frozen in
 [`comparison-plan.md`](../../comparison-plan.md). The final comparison will
-use the new revision after a new calibration, which has not been run yet.
-The frozen plan and its thresholds are unchanged here.
+use the new revision after a new calibration. The Claude Code
+calibration is in [`claude-code-2bd3416`](../claude-code-2bd3416/); the
+Codex calibration has not been run yet. The thresholds are unchanged.
 
 ## Results
 

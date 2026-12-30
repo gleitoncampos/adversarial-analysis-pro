@@ -1,5 +1,10 @@
 # Calibration subset on Claude Code at 58f16e8
 
+**Superseded for the comparison plan by
+[`claude-code-2bd3416`](../claude-code-2bd3416/),** which runs the same
+procedure on the revision now named in the plan. These numbers stay
+valid for `58f16e8`.
+
 Skill revision `58f16e8da689056e27cf62191f6f18f79ca48242`, host
 `claude-code 2.1.358` through `evaluation/run.py --harness claude-code`,
 signed in with a Claude subscription, no API keys or paid tools. The

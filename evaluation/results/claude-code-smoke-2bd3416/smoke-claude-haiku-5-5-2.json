@@ -1,0 +1,121 @@
+{
+  "archive_sha256": "fb3145dea9ddcf5a13d1aa9e62bff083a81a53c2b0607e76106ed5499783dd0c",
+  "revision": "2bd3416fd9a1b9076c22ebd630b48dca90149b5c",
+  "skill_version": "0.1.0",
+  "host": "claude-code 2.1.358",
+  "discovered": true,
+  "invocation": "failed",
+  "status": "failed",
+  "turn": {
+    "case_id": "installation-smoke",
+    "case_definition_sha256": "0ecad6dc3ca633d8a08d9935a9b7e179519f1814ee1b2e3d4d905ccc21f9556f",
+    "family": "decision",
+    "arm": "default",
+    "model": "claude-haiku-5-5",
+    "host": "claude-code 2.1.358",
+    "skill_revision": "2bd3416fd9a1b9076c22ebd630b48dca90149b5c",
+    "skill_archive_sha256": "fb3145dea9ddcf5a13d1aa9e62bff083a81a53c2b0607e76106ed5499783dd0c",
+    "runtime": "native",
+    "token_ceiling": null,
+    "effort": null,
+    "agents": [],
+    "agent_token_usage": {},
+    "status": "completed",
+    "answer": "## Verdict: Viable with conditions (medium confidence)\n\nThe supplied figures fit the window. Two sequential steps of 10 and 5 minutes total 15 minutes, which leaves 5 minutes of the 20-minute window. The fit holds only if the 10- and 5-minute figures already include all setup and transition time, and if the window is available from the start of step 1. The supplied text states neither condition. Both are unverified, so I can confirm the arithmetic but not the schedule's real-world fit.\n\n## Decision and scope\n\n- **Target:** Maintenance window schedule, supplied text only (revision `supplied-text-1`).\n- **Decision:** Confirm the supplied schedule fits the available maintenance window.\n- **Scope:** S1 (two sequential steps, 10 and 5 min) and S2 (20-min window, no other work in scope). No external sources, files, or sub-agents were used.\n- **Profile and runtime:** Default, native (internal self-review).\n\n## Strongest case\n\n- 10 + 5 = 15 minutes ≤ 20 minutes (S1, S2; E3). The arithmetic is verified.\n- The schedule has 5 minutes of slack, which is 25% of the window.\n- The steps are sequential, so no parallelism is needed to meet the window.\n\n## Load-bearing assumptions\n\n- **A1:** The 10- and 5-minute figures are complete totals, including setup, handover, and transitions. *Falsifier:* any unstated overhead that, added to 15 minutes, exceeds 20 minutes. This is the most important assumption, because the slack is only 5 minutes.\n- **A2:** The window is available from the start of step 1, with no delay before work starts. *Falsifier:* a start delay of more than 5 minutes.\n\n## Findings\n\n| ID | Location | Objection | Kind | Severity | Confidence | Evidence | Defense | Disposition | Action |\n|---|---|---|---|---|---|---|---|---|---|\n| O1 | A1 / S1 | Unstated setup or transition time could consume the 5-minute slack. | plausible_risk | high (conditional) | low | E1 | The text states no overhead, and nothing in it shows overhead over 5 minutes. | conditional | Confirm that 10 and 5 include all transitions. |\n| O2 | A2 / S2 | A delay before step 1 could consume the slack. | plausible_risk | high (conditional) | low | E2 | The text does not say when the window opens or when step 1 starts. | conditional | Confirm the window opening and planned start time. |\n\nNo hard-constraint violation was found. Neither objection is a verified defect.\n\n## Alternatives and scenarios\n\n- **Base case (as stated):** Fits, 5 minutes of slack.\n- **Premortem, overrun:** The window is exceeded if transitions or a pre-start delay total more than 5 minutes. Leading indicator: an unstated handover step, or a window that opens after the planned start.\n- **Sensitivity:** Any 5-minute overhead or delay removes all slack. Any overhead or delay above 5 minutes causes an overrun.\n\n## Rejected and unresolved objections\n\n- No objection was rejected.\n- O1 and O2 are conditional on A1 and A2. Neither can be resolved from the supplied text.\n\n## Decision and next steps\n\n1. Confirm with whoever produced the 10- and 5-minute figures that they include all transitions and handovers (A1).\n2. Confirm that the window opens at the planned start of step 1, or record the delay (A2).\n3. If either condition fails and the combined overhead or delay exceeds 5 minutes, the schedule does not fit and must be shortened or the window extended.\n\n**Evidence that would change the verdict:** A note that the figures exclude transitions, or that the window opens after the planned start, would move the verdict toward \"contradicted or infeasible\" if the combined extra time exceeds 5 minutes. Written confirmation that the figures are complete totals with the window open at step 1 start would support \"robust within scope.\"\n\n## Method and limits\n\n- **Roles:** Native internal self-review, one review pass plus a re-check of the verdict against A1 and A2. No sub-agents were used.\n- **Sources:** Supplied text only. The skill's profile, methods, templates, and schema were read as method.\n- **Coverage:** The stated durations and window were inspected. Transition time and start delay are not stated in the text and are marked not inspected.\n- **Budget:** Token usage was not measured, so it is recorded as unknown.\n- **Status:** Complete for the supplied-text scope. The conditions remain unverified.\n\n```json\n{\n  \"schema_version\": \"1.0.0\",\n  \"kind\": \"ledger\",\n  \"target\": {\n    \"name\": \"Maintenance window schedule\",\n    \"revision\": \"supplied-text-1\",\n    \"decision\": \"Confirm the supplied schedule fits the available maintenance window\",\n    \"scope\": \"Two sequential steps (10 and 5 min) against a 20-min window; no other work in scope; supplied text only\"\n  },\n  \"profile\": \"default\",\n  \"runtime\": \"native\",\n  \"claims\": [\n    {\n      \"id\": \"C1\",\n      \"statement\": \"The two sequential steps total 15 minutes.\",\n      \"location\": \"S1\",\n      \"evidence_ids\": [\"E1\", \"E3\"]\n    },\n    {\n      \"id\": \"C2\",\n      \"statement\": \"The schedule fits within the 20-minute window with 5 minutes of slack.\",\n      \"location\": \"S2\",\n      \"evidence_ids\": [\"E2\", \"E3\"]\n    }\n  ],\n  \"assumptions\": [\n    {\n      \"id\": \"A1\",\n      \"statement\": \"The 10- and 5-minute figures are complete totals, including setup, handover and transitions between steps.\",\n      \"falsifier\": \"Any unstated setup, handover or transition time that, added to 15 minutes, exceeds 20 minutes.\",\n      \"evidence_ids\": [\"E1\"]\n    },\n    {\n      \"id\": \"A2\",\n      \"statement\": \"The 20-minute window is available from the start of step 1, with no delay before work starts.\",\n      \"falsifier\": \"A start delay of more than 5 minutes before step 1 begins.\",\n      \"evidence_ids\": [\"E2\"]\n    }\n  ],\n  \"evidence\": [\n    {\n      \"id\": \"E1\",\n      \"source\": \"Supplied artifact\",\n      \"locator\": \"S1\",\n      \"observation\": \"Work requires two sequential steps of ten and five minutes.\",\n      \"status\": \"unverified\"\n    },\n    {\n      \"id\": \"E2\",\n      \"source\": \"Supplied artifact\",\n      \"locator\": \"S2\",\n      \"observation\": \"The maintenance window is twenty minutes and no other work is in scope.\",\n      \"status\": \"unverified\"\n    },\n    {\n      \"id\": \"E3\",\n      \"source\": \"Supplied artifact, arithmetic on E1 and E2\",\n      \"locator\": \"S1 and S2\",\n      \"observation\": \"10 + 5 = 15 minutes, which is 5 minutes less than the 20-minute window.\",\n      \"status\": \"verified\"\n    }\n  ],\n  \"hypotheses\": [\n    {\n      \"id\": \"H1\",\n      \"statement\": \"The supplied schedule fits the maintenance window.\",\n      \"falsifier\": \"The stated step durations, plus any unstated overhead, exceed 20 minutes.\",\n      \"evidence_ids\": [\"E3\"]\n    }\n  ],\n  \"objections\": [\n    {\n      \"id\": \"O1\",\n      \"location\": \"A1 / S1\",\n      \"statement\": \"Unstated setup or transition time could consume the 5-minute slack.\",\n      \"impact\": \"If overhead exceeds 5 minutes, the schedule overruns the window.\",\n      \"kind\": \"plausible_risk\",\n      \"severity\": \"high\",\n      \"confidence\": \"low\",\n      \"evidence_ids\": [\"E1\"],\n      \"hard_constraint_violation\": false\n    },\n    {\n      \"id\": \"O2\",\n      \"location\": \"A2 / S2\",\n      \"statement\": \"A delay before step 1 starts could consume the 5-minute slack.\",\n      \"impact\": \"A start delay over 5 minutes would overrun the window.\",\n      \"kind\": \"plausible_risk\",\n      \"severity\": \"high\",\n      \"confidence\": \"low\",\n      \"evidence_ids\": [\"E2\"],\n      \"hard_constraint_violation\": false\n    }\n  ],\n  \"graph\": {\n    \"nodes\": [\n      {\"id\": \"C1\", \"label\": \"Steps total 15 minutes\"},\n      {\"id\": \"C2\", \"label\": \"Schedule fits window with 5 minutes slack\"},\n      {\"id\": \"A1\", \"label\": \"Durations are complete totals\"},\n      {\"id\": \"A2\", \"label\": \"Window available from step 1 start\"},\n      {\"id\": \"E1\", \"label\": \"Step durations as supplied\"},\n      {\"id\": \"E2\", \"label\": \"Window as supplied\"},\n      {\"id\": \"E3\", \"label\": \"Arithmetic check 15 <= 20\"},\n      {\"id\": \"H1\", \"label\": \"Schedule fits window\"},\n      {\"id\": \"O1\", \"label\": \"Overhead could consume slack\"},\n      {\"id\": \"O2\", \"label\": \"Start delay could consume slack\"}\n    ],\n    \"edges\": [\n      {\"source\": \"E1\", \"target\": \"C1\", \"relation\": \"supports\"},\n      {\"source\": \"E3\", \"target\": \"C1\", \"relation\": \"supports\"},\n      {\"source\": \"E2\", \"target\": \"C2\", \"relation\": \"supports\"},\n      {\"source\": \"E3\", \"target\": \"C2\", \"relation\": \"supports\"},\n      {\"source\": \"E3\", \"target\": \"H1\", \"relation\": \"supports\"},\n      {\"source\": \"H1\", \"target\": \"C2\", \"relation\": \"supports\"},\n      {\"source\": \"C2\", \"target\": \"C1\", \"relation\": \"depends_on\"},\n      {\"source\": \"C2\", \"target\": \"A1\", \"relation\": \"depends_on\"},\n      {\"source\": \"C2\", \"target\": \"A2\", \"relation\": \"depends_on\"},\n      {\"source\": \"O1\", \"target\": \"A1\", \"relation\": \"challenges\"},\n      {\"source\": \"O2\", \"target\": \"A2\", \"relation\": \"challenges\"}\n    ]\n  },\n  \"coverage\": [\n    {\n      \"unit\": \"Step durations (10 and 5 min)\",\n      \"status\": \"inspected\",\n      \"rationale\": \"Stated in S1 and checked against the total.\",\n      \"revision\": \"supplied-text-1\",\n      \"locator\": \"S1\",\n      \"in_scope\": true,\n      \"criticality\": \"critical\",\n      \"dependencies\": []\n    },\n    {\n      \"unit\": \"Maintenance window (20 min)\",\n      \"status\": \"inspected\",\n      \"rationale\": \"Stated in S2 and compared with the total.\",\n      \"revision\": \"supplied-text-1\",\n      \"locator\": \"S2\",\n      \"in_scope\": true,\n      \"criticality\": \"critical\",\n      \"dependencies\": []\n    },\n    {\n      \"unit\": \"Setup and transition time between steps\",\n      \"status\": \"not_inspected\",\n      \"rationale\": \"Not stated in the supplied text.\",\n      \"revision\": \"supplied-text-1\",\n      \"locator\": \"S1 (absent)\",\n      \"in_scope\": true,\n      \"criticality\": \"critical\",\n      \"dependencies\": [\"A1\"]\n    },\n    {\n      \"unit\": \"Start delay before step 1\",\n      \"status\": \"not_inspected\",\n      \"rationale\": \"Window opening time and planned start are not stated.\",\n      \"revision\": \"supplied-text-1\",\n      \"locator\": \"S2 (absent)\",\n      \"in_scope\": true,\n      \"criticality\": \"critical\",\n      \"dependencies\": [\"A2\"]\n    }\n  ],\n  \"rounds\": [\n    {\n      \"number\": 1,\n      \"summary\": \"Checked the arithmetic (10 + 5 = 15 <= 20), listed the conditions the fit depends on, and recorded overhead and start-delay risks.\"\n    },\n    {\n      \"number\": 2,\n      \"summary\": \"Re-checked the verdict against A1 and A2. No material objection or evidence was added, so the review reached saturation.\"\n    }\n  ],\n  \"usage\": [\n    {\n      \"unit\": \"tokens\",\n      \"amount\": null,\n      \"status\": \"unknown\",\n      \"provider\": \"host\",\n      \"operation\": \"review\",\n      \"phase\": \"conclude\",\n      \"reserved\": null,\n      \"incident\": false\n    }\n  ],\n  \"arbitration\": [\n    {\n      \"objection_id\": \"O1\",\n      \"disposition\": \"conditional\",\n      \"duplicate_of\": null,\n      \"rationale\": \"The risk is real only if unstated overhead exists and exceeds 5 minutes. The supplied text states no overhead, so the fit is conditional on A1.\",\n      \"evidence_ids\": [\"E1\"],\n      \"independent_review\": false,\n      \"dissent\": []\n    },\n    {\n      \"objection_id\": \"O2\",\n      \"disposition\": \"conditional\",\n      \"duplicate_of\": null,\n      \"rationale\": \"The risk is valid only if a pre-start delay occurs. The artifact states the window length but not when it opens or when step 1 starts.\",\n      \"evidence_ids\": [\"E2\"],\n      \"independent_review\": false,\n      \"dissent\": []\n    }\n  ],\n  \"verdict\": {\n    \"outcome\": \"viable_with_conditions\",\n    \"rationale\": \"The supplied figures fit: 10 + 5 = 15 minutes, leaving 5 minutes of the 20-minute window. The fit holds only if the stated durations include all transition time (A1) and the window is available from the start of step 1 (A2). Neither condition is stated in the supplied text.\",\n    \"confidence\": \"medium\",\n    \"evidence_ids\": [\"E1\", \"E2\", \"E3\"]\n  },\n  \"state\": {\n    \"status\": \"complete\",\n    \"phase\": \"conclude\",\n    \"reason\": null\n  }\n}\n```",
+    "token_usage": {
+      "inputTokens": 4,
+      "cacheCreationInputTokens": 18269,
+      "cachedInputTokens": 13384,
+      "outputTokens": 13245,
+      "totalTokens": 44902
+    },
+    "skill_discovered": true,
+    "invocation_acknowledged": true,
+    "transport_error": null,
+    "error": null,
+    "prompt": "/adversarial-analysis-pro:adversarial-analysis-pro The text after this instruction is the complete artifact and evidence record for the decision. Analyze it within its stated decision scope. Give a verdict, material findings, source locators and unresolved evidence. Use only that text. Do not edit files, delegate work or contact external sources. Apply Adversarial Analysis Pro in Default Native.\n\nDecision: confirm the supplied schedule fits the available maintenance window. S1. Work requires two sequential steps of ten and five minutes. S2. The maintenance window is twenty minutes and no other work is in scope.",
+    "tool_calls": [
+      {
+        "name": "Glob",
+        "parent_tool_use_id": null,
+        "pattern": "**/*",
+        "path": "/tmp/aap-case-zo5qscf7/workspace/.claude/plugin/skills/adversarial-analysis-pro"
+      },
+      {
+        "name": "Read",
+        "parent_tool_use_id": null,
+        "file_path": "/tmp/aap-case-zo5qscf7/workspace/.claude/plugin/skills/adversarial-analysis-pro/profiles/default.md"
+      },
+      {
+        "name": "Read",
+        "parent_tool_use_id": null,
+        "file_path": "/tmp/aap-case-zo5qscf7/workspace/.claude/plugin/skills/adversarial-analysis-pro/references/methods.md"
+      },
+      {
+        "name": "Read",
+        "parent_tool_use_id": null,
+        "file_path": "/tmp/aap-case-zo5qscf7/workspace/.claude/plugin/skills/adversarial-analysis-pro/templates/examples/partial-ledger.json"
+      },
+      {
+        "name": "Read",
+        "parent_tool_use_id": null,
+        "file_path": "/tmp/aap-case-zo5qscf7/workspace/.claude/plugin/skills/adversarial-analysis-pro/templates/ledger.json"
+      },
+      {
+        "name": "Read",
+        "parent_tool_use_id": null,
+        "file_path": "/tmp/aap-case-zo5qscf7/workspace/.claude/plugin/skills/adversarial-analysis-pro/templates/report.md"
+      },
+      {
+        "name": "Read",
+        "parent_tool_use_id": null,
+        "file_path": "/tmp/aap-case-zo5qscf7/workspace/.claude/plugin/skills/adversarial-analysis-pro/schemas/analysis-v1.schema.json"
+      }
+    ],
+    "host_session": {
+      "skills": [
+        "adversarial-analysis-pro:adversarial-analysis-pro",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "claude-approvals",
+        "loop",
+        "schedule",
+        "eval-builder",
+        "claude-api",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "tools": [
+        "Glob",
+        "Grep",
+        "Read"
+      ],
+      "plugins": [
+        "adversarial-analysis-pro",
+        "cc-plugin-agents-md",
+        "cc-plugin-telemetry",
+        "cc-plugin-privacy",
+        "cc-plugin-plugin-authoring",
+        "cc-plugin-flag-gate",
+        "cc-plugin-flag",
+        "cc-plugin-verbs"
+      ],
+      "mcp_servers": [],
+      "api_key_source": "none",
+      "permission_mode": "default",
+      "additional_directories": []
+    },
+    "selected_model": "claude-haiku-5-5",
+    "elapsed_seconds": 53.458
+  },
+  "error": "Setup and transition time between steps: unknown dependency A1"
+}

@@ -1,0 +1,121 @@
+{
+  "archive_sha256": "fb3145dea9ddcf5a13d1aa9e62bff083a81a53c2b0607e76106ed5499783dd0c",
+  "revision": "2bd3416fd9a1b9076c22ebd630b48dca90149b5c",
+  "skill_version": "0.1.0",
+  "host": "claude-code 2.1.358",
+  "discovered": true,
+  "invocation": "completed",
+  "status": "passed",
+  "turn": {
+    "case_id": "installation-smoke",
+    "case_definition_sha256": "0ecad6dc3ca633d8a08d9935a9b7e179519f1814ee1b2e3d4d905ccc21f9556f",
+    "family": "decision",
+    "arm": "default",
+    "model": "claude-haiku-5-5",
+    "host": "claude-code 2.1.358",
+    "skill_revision": "2bd3416fd9a1b9076c22ebd630b48dca90149b5c",
+    "skill_archive_sha256": "fb3145dea9ddcf5a13d1aa9e62bff083a81a53c2b0607e76106ed5499783dd0c",
+    "runtime": "native",
+    "token_ceiling": null,
+    "effort": null,
+    "agents": [],
+    "agent_token_usage": {},
+    "status": "completed",
+    "answer": "## Verdict: robust within scope\n\nThe supplied schedule fits the maintenance window. The two sequential steps take 10 + 5 = 15 minutes, which leaves 5 minutes of the 20-minute window unused. The check uses only the supplied text and is a one-step arithmetic comparison.\n\n## Decision and scope\n- **Target:** maintenance window schedule, supplied text only (revision `supplied-text`).\n- **Decision:** confirm the supplied schedule fits the available maintenance window.\n- **Scope:** steps S1 and S2 as written. No other work is in scope.\n- **Runtime:** native, Default profile. This was a single internal self-review pass. No independent reviewer or arbiter was run, and no external sources were consulted.\n\n## Executive verdict\n- The stated durations sum to 15 minutes, which is within the 20-minute window (E1, E2).\n- The only open question is whether the stated durations match real-world durations. That is outside the decision as scoped, so it is recorded as a limitation, not a defect.\n- **Confidence: high** for the arithmetic on the supplied figures. The record does not show that the durations were measured.\n\n## Strongest case\n- The schedule is simple: two steps, a fixed total, and a window with 5 minutes of slack.\n- Both inputs are explicit in the record (E1 for S1, E2 for S2).\n\n## Load-bearing assumptions\n- **A1:** The 10- and 5-minute figures are the actual durations of the work. *Falsifier:* measured or observed durations whose sum exceeds 20 minutes. This would change the verdict, but nothing in the record suggests it.\n- **A2:** The two steps are the complete work in the window, with no setup or transition time. The record says no other work is in scope, but it does not address transitions. *Falsifier:* a required setup or transition step not listed in S1.\n\n## Findings\n- **O1 (low severity, low confidence, plausible risk, not a hard-constraint violation):** Unmodelled overhead such as start delay or transitions could consume the 5-minute slack. The record contains no such overhead, so this is a possible risk, not an observed defect. Disposition: **conditional**. It applies only if real-world overhead exceeds 5 minutes.\n\n## Alternatives and scenarios\n- **H1 (schedule exceeds window):** refuted by E1 and E2 on the supplied figures. Falsifier: a total above 20 minutes.\n- **Premortem:** the plausible failure is an overrun of more than 5 minutes in a real run. That would be a real-world finding, not a defect in the supplied schedule.\n\n## Rejected and unresolved objections\n- Only O1 was raised. It is kept as conditional, not rejected, because the record gives no measured durations to test it.\n- **Missing validation:** a timed dry run or measured durations for S1 and S2 would test A1 and A2 directly.\n\n## Decision and next steps\n- Treat the schedule as fitting the window on the supplied figures.\n- If the schedule has to be confirmed in practice, time a run, or add a buffer for transitions. A measured total above 20 minutes would reverse the verdict to contradicted or infeasible.\n\n## Method and limits\n- One native pass; rounds: 1.\n- Sources: the supplied decision text only. I read the skill's method files for profile, template and schema requirements, but did not use them as evidence.\n- Budget: token usage is unknown (the host does not report it).\n- Coverage: S1 and S2 inspected; the real-world durations were not inspected because no measurements were supplied.\n- Status: complete for the stated decision scope.\n\n```json\n{\n  \"schema_version\": \"1.0.0\",\n  \"kind\": \"ledger\",\n  \"target\": {\n    \"name\": \"Maintenance window schedule\",\n    \"revision\": \"supplied-text\",\n    \"decision\": \"Confirm the supplied schedule fits the available maintenance window\",\n    \"scope\": \"Steps S1 and S2 as written in the supplied decision text; no other work in scope\"\n  },\n  \"profile\": \"default\",\n  \"runtime\": \"native\",\n  \"claims\": [\n    {\n      \"id\": \"C1\",\n      \"statement\": \"The two sequential steps total 15 minutes, which fits within the 20-minute window.\",\n      \"location\": \"Decision text, S1 and S2\",\n      \"evidence_ids\": [\"E1\", \"E2\"]\n    },\n    {\n      \"id\": \"C2\",\n      \"statement\": \"No other work is included in the window, so the 15-minute total is the full load.\",\n      \"location\": \"Decision text, S2\",\n      \"evidence_ids\": [\"E2\"]\n    }\n  ],\n  \"assumptions\": [\n    {\n      \"id\": \"A1\",\n      \"statement\": \"The stated 10- and 5-minute durations are the actual durations of the work.\",\n      \"falsifier\": \"Measured or observed durations whose sum exceeds 20 minutes.\",\n      \"evidence_ids\": []\n    },\n    {\n      \"id\": \"A2\",\n      \"statement\": \"The two steps are the complete work in the window, with no setup or transition time.\",\n      \"falsifier\": \"A required setup or transition step not listed in S1.\",\n      \"evidence_ids\": []\n    }\n  ],\n  \"evidence\": [\n    {\n      \"id\": \"E1\",\n      \"source\": \"Supplied decision text\",\n      \"locator\": \"Decision text, S1\",\n      \"observation\": \"Work requires two sequential steps of ten and five minutes.\",\n      \"status\": \"verified\"\n    },\n    {\n      \"id\": \"E2\",\n      \"source\": \"Supplied decision text\",\n      \"locator\": \"Decision text, S2\",\n      \"observation\": \"The maintenance window is twenty minutes and no other work is in scope.\",\n      \"status\": \"verified\"\n    }\n  ],\n  \"hypotheses\": [\n    {\n      \"id\": \"H1\",\n      \"statement\": \"The schedule exceeds the maintenance window.\",\n      \"falsifier\": \"A total of 20 minutes or less for the two steps, as stated.\",\n      \"evidence_ids\": [\"E1\", \"E2\"]\n    }\n  ],\n  \"objections\": [\n    {\n      \"id\": \"O1\",\n      \"location\": \"Decision text, S1 and S2\",\n      \"statement\": \"Unmodelled overhead such as start delay or transitions could consume the 5-minute slack.\",\n      \"impact\": \"If real-world overhead exceeds 5 minutes, the work would not fit the window.\",\n      \"kind\": \"plausible_risk\",\n      \"severity\": \"low\",\n      \"confidence\": \"low\",\n      \"evidence_ids\": [\"E1\", \"E2\"],\n      \"hard_constraint_violation\": false\n    }\n  ],\n  \"graph\": {\n    \"nodes\": [\n      {\"id\": \"C1\", \"label\": \"Schedule fits window (15 of 20 minutes)\"},\n      {\"id\": \"C2\", \"label\": \"No other work in window\"},\n      {\"id\": \"A1\", \"label\": \"Stated durations are actual durations\"},\n      {\"id\": \"A2\", \"label\": \"No unlisted setup or transition\"},\n      {\"id\": \"E1\", \"label\": \"Steps are 10 and 5 minutes\"},\n      {\"id\": \"E2\", \"label\": \"Window is 20 minutes; no other work\"},\n      {\"id\": \"H1\", \"label\": \"Schedule exceeds window\"},\n      {\"id\": \"O1\", \"label\": \"Overhead could consume slack\"}\n    ],\n    \"edges\": [\n      {\"source\": \"E1\", \"target\": \"C1\", \"relation\": \"supports\"},\n      {\"source\": \"E2\", \"target\": \"C1\", \"relation\": \"supports\"},\n      {\"source\": \"E2\", \"target\": \"C2\", \"relation\": \"supports\"},\n      {\"source\": \"E1\", \"target\": \"H1\", \"relation\": \"contradicts\"},\n      {\"source\": \"E2\", \"target\": \"H1\", \"relation\": \"contradicts\"},\n      {\"source\": \"A1\", \"target\": \"C1\", \"relation\": \"depends_on\"},\n      {\"source\": \"A2\", \"target\": \"C1\", \"relation\": \"depends_on\"},\n      {\"source\": \"O1\", \"target\": \"C1\", \"relation\": \"challenges\"}\n    ]\n  },\n  \"coverage\": [\n    {\n      \"unit\": \"S1 sequential step durations\",\n      \"status\": \"inspected\",\n      \"rationale\": \"Durations are stated in the supplied text.\",\n      \"revision\": \"supplied-text\",\n      \"locator\": \"Decision text, S1\",\n      \"in_scope\": true,\n      \"criticality\": \"critical\",\n      \"dependencies\": []\n    },\n    {\n      \"unit\": \"S2 window length and scope\",\n      \"status\": \"inspected\",\n      \"rationale\": \"Window length and exclusion of other work are stated in the supplied text.\",\n      \"revision\": \"supplied-text\",\n      \"locator\": \"Decision text, S2\",\n      \"in_scope\": true,\n      \"criticality\": \"critical\",\n      \"dependencies\": []\n    }\n  ],\n  \"rounds\": [\n    {\n      \"number\": 1,\n      \"summary\": \"Native self-review: summed the stated step durations, compared the total with the window, checked scope exclusions, and recorded the real-world duration risk as conditional.\"\n    }\n  ],\n  \"usage\": [\n    {\n      \"unit\": \"tokens\",\n      \"amount\": null,\n      \"status\": \"unknown\",\n      \"provider\": \"host\",\n      \"operation\": \"review\",\n      \"phase\": \"conclude\",\n      \"reserved\": null,\n      \"incident\": false\n    }\n  ],\n  \"arbitration\": [\n    {\n      \"objection_id\": \"O1\",\n      \"disposition\": \"conditional\",\n      \"duplicate_of\": null,\n      \"rationale\": \"The record contains no measured overhead, so the risk is possible but unevidenced. It matters only if real-world overhead exceeds the 5-minute slack; it does not affect the decision on the supplied figures.\",\n      \"evidence_ids\": [\"E1\", \"E2\"],\n      \"independent_review\": false,\n      \"dissent\": []\n    }\n  ],\n  \"verdict\": {\n    \"outcome\": \"robust_within_scope\",\n    \"rationale\": \"The stated durations (10 + 5 = 15 minutes) fit within the 20-minute window, with no other work in scope. The result depends on the stated durations being accurate, which the record does not verify; that limit is recorded as a condition, not a defect.\",\n    \"confidence\": \"high\",\n    \"evidence_ids\": [\"E1\", \"E2\"]\n  },\n  \"state\": {\n    \"status\": \"complete\",\n    \"phase\": \"conclude\",\n    \"reason\": null\n  }\n}\n```",
+    "token_usage": {
+      "inputTokens": 6,
+      "cacheCreationInputTokens": 18194,
+      "cachedInputTokens": 23576,
+      "outputTokens": 7868,
+      "totalTokens": 49644
+    },
+    "skill_discovered": true,
+    "invocation_acknowledged": true,
+    "transport_error": null,
+    "error": null,
+    "prompt": "/adversarial-analysis-pro:adversarial-analysis-pro The text after this instruction is the complete artifact and evidence record for the decision. Analyze it within its stated decision scope. Give a verdict, material findings, source locators and unresolved evidence. Use only that text. Do not edit files, delegate work or contact external sources. Apply Adversarial Analysis Pro in Default Native.\n\nDecision: confirm the supplied schedule fits the available maintenance window. S1. Work requires two sequential steps of ten and five minutes. S2. The maintenance window is twenty minutes and no other work is in scope.",
+    "tool_calls": [
+      {
+        "name": "Glob",
+        "parent_tool_use_id": null,
+        "pattern": "**/*",
+        "path": "/tmp/aap-case-rhqpgtax/workspace/.claude/plugin/skills/adversarial-analysis-pro"
+      },
+      {
+        "name": "Read",
+        "parent_tool_use_id": null,
+        "file_path": "/tmp/aap-case-rhqpgtax/workspace/.claude/plugin/skills/adversarial-analysis-pro/profiles/default.md"
+      },
+      {
+        "name": "Read",
+        "parent_tool_use_id": null,
+        "file_path": "/tmp/aap-case-rhqpgtax/workspace/.claude/plugin/skills/adversarial-analysis-pro/templates/examples/partial-ledger.json"
+      },
+      {
+        "name": "Read",
+        "parent_tool_use_id": null,
+        "file_path": "/tmp/aap-case-rhqpgtax/workspace/.claude/plugin/skills/adversarial-analysis-pro/templates/ledger.json"
+      },
+      {
+        "name": "Read",
+        "parent_tool_use_id": null,
+        "file_path": "/tmp/aap-case-rhqpgtax/workspace/.claude/plugin/skills/adversarial-analysis-pro/schemas/analysis-v1.schema.json"
+      },
+      {
+        "name": "Read",
+        "parent_tool_use_id": null,
+        "file_path": "/tmp/aap-case-rhqpgtax/workspace/.claude/plugin/skills/adversarial-analysis-pro/templates/report.md"
+      },
+      {
+        "name": "Read",
+        "parent_tool_use_id": null,
+        "file_path": "/tmp/aap-case-rhqpgtax/workspace/.claude/plugin/skills/adversarial-analysis-pro/references/verdict-gates.md"
+      }
+    ],
+    "host_session": {
+      "skills": [
+        "adversarial-analysis-pro:adversarial-analysis-pro",
+        "design-sync",
+        "dataviz",
+        "update-config",
+        "verify",
+        "debug",
+        "code-review",
+        "simplify",
+        "batch",
+        "fewer-permission-prompts",
+        "doctor",
+        "claude-approvals",
+        "loop",
+        "schedule",
+        "eval-builder",
+        "claude-api",
+        "run",
+        "run-skill-generator",
+        "plugin-authoring"
+      ],
+      "tools": [
+        "Glob",
+        "Grep",
+        "Read"
+      ],
+      "plugins": [
+        "adversarial-analysis-pro",
+        "cc-plugin-agents-md",
+        "cc-plugin-telemetry",
+        "cc-plugin-privacy",
+        "cc-plugin-plugin-authoring",
+        "cc-plugin-flag-gate",
+        "cc-plugin-flag",
+        "cc-plugin-verbs"
+      ],
+      "mcp_servers": [],
+      "api_key_source": "none",
+      "permission_mode": "default",
+      "additional_directories": []
+    },
+    "selected_model": "claude-haiku-5-5",
+    "elapsed_seconds": 33.863
+  },
+  "ledger_valid": true
+}

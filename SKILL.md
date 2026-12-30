@@ -1,6 +1,6 @@
 ---
 name: adversarial-analysis-pro
-description: Stress-test ideas, decisions, plans, architectures, claims, research, products and deliverables using evidence-grounded adversarial reasoning, steelmanning, counterexamples and calibrated verdicts. Use when explicitly asked for adversarial analysis, red-team critique, premortem, assumption audit or decision stress test. Supports light, default and heavy depth.
+description: Stress-test ideas, decisions, plans, architectures, claims, research, products and deliverables using evidence-grounded adversarial reasoning, steelmanning, counterexamples and calibrated verdicts. Use when explicitly asked for adversarial analysis, red-team critique, premortem, assumption audit or decision stress test. Supports light, default and heavy depth. Também use em pedidos em português como 'faz uma análise adversarial', 'faz o advogado do diabo', 'faz um red team disso', 'faz um pré-mortem', 'testa essa decisão', 'audita as premissas' ou 'onde esse plano quebra'.
 license: MIT
 metadata:
   version: '0.1.0'

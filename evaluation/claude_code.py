@@ -1,6 +1,7 @@
 """Run one synthetic review case in a fresh headless Claude Code session."""
 from io import BytesIO
 import json
+import os
 import queue
 import subprocess
 from tempfile import TemporaryDirectory
@@ -15,6 +16,10 @@ NATIVE_TOOLS = "Read,Glob,Grep"
 AGENT_TOOLS = ("Agent", "Task")
 USAGE_FIELDS = ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "output_tokens")
 MODEL_USAGE_FIELDS = ("inputTokens", "cacheCreationInputTokens", "cacheReadInputTokens", "outputTokens")
+# Credentials that would bill the session through the API instead of the signed-in subscription.
+API_ENVIRONMENT = ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX",
+                   "CLAUDE_CODE_USE_FOUNDRY")
+TRACED_INPUTS = ("file_path", "path", "pattern", "subagent_type")
 
 
 def install_skill(package, cwd):
@@ -31,11 +36,35 @@ def command(arm, model, prompt, effort=None):
         "claude", "-p", prompt, "--model", model, "--output-format", "stream-json", "--verbose",
         # Project settings only: user plugins, hooks, MCP servers and CLAUDE.md stay out of the session.
         "--setting-sources", "project", "--strict-mcp-config", "--no-session-persistence",
+        # Confines Read, Glob and Grep to the case workspace, so the answer key stays out of reach.
+        "--restricted",
         "--tools", tools, "--allowed-tools", tools, "--permission-prompts", "none",
     ]
     if effort is not None:
         arguments += ["--effort", effort]
     return arguments
+
+
+def session_environment():
+    return {name: value for name, value in os.environ.items() if name not in API_ENVIRONMENT}
+
+
+def host_session(init):
+    """Names only: what the host loaded into the session."""
+    return dict(
+        skills=init.get("skills") or [], tools=init.get("tools") or [],
+        plugins=[plugin.get("name") for plugin in init.get("plugins") or []],
+        mcp_servers=[server.get("name") for server in init.get("mcp_servers") or []],
+        api_key_source=init.get("apiKeySource"), permission_mode=init.get("permissionMode"),
+        additional_directories=init.get("additional_directories") or [],
+    )
+
+
+def tool_trace(content, parent_tool_use_id):
+    """Tool names and the paths or patterns they targeted, never file contents."""
+    return [dict(name=block.get("name"), parent_tool_use_id=parent_tool_use_id,
+                 **{key: value for key, value in (block.get("input") or {}).items() if key in TRACED_INPUTS})
+            for block in content if block.get("type") == "tool_use"]
 
 
 class ClaudeProcess:
@@ -44,7 +73,7 @@ class ClaudeProcess:
         self.messages = queue.Queue()
         self.process = subprocess.Popen(
             arguments, cwd=cwd, text=True, encoding="utf-8",
-            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=session_environment(),
         )
         self.reader = Thread(target=self.read_stdout, daemon=True)
         self.reader.start()
@@ -124,13 +153,18 @@ def run_case(case, arm, model, package, revision, host, timeout, token_ceiling=N
                 prompt = f"/{SKILL_NAME} " + prompt
             record["prompt"] = prompt
             session = ClaudeProcess(command(arm, model, prompt, effort), cwd, timeout)
-            parent, results = {}, []
+            parent, streamed, results, initialized = {}, {}, [], False
+            record["tool_calls"] = []
             while True:
                 message = session.next_message()
                 if message is None:
                     break
                 kind = message.get("type")
                 if kind == "system" and message.get("subtype") == "init":
+                    initialized = True
+                    record["host_session"] = host_session(message)
+                    if message.get("apiKeySource") != "none":
+                        raise ExecutionError("Claude Code session would bill an API key: " + str(message.get("apiKeySource")))
                     listed = SKILL_NAME in (message.get("skills") or [])
                     if listed != uses_skill:
                         raise ExecutionError("Isolated skill discovery did not match the assigned arm")
@@ -139,26 +173,35 @@ def run_case(case, arm, model, package, revision, host, timeout, token_ceiling=N
                     record["invocation_acknowledged"] = True
                 elif kind == "system" and message.get("subtype") in ("task_started", "task_notification"):
                     record["agents"].append(agent_entry(message))
-                elif kind == "assistant" and message.get("parent_tool_use_id") is None:
+                elif kind == "assistant":
                     content = message["message"]
+                    record["tool_calls"] += tool_trace(content["content"], message.get("parent_tool_use_id"))
                     # Each content block repeats its message usage; keep the largest value per message.
-                    previous = parent.get(content["id"], {})
-                    parent[content["id"]] = {field: max(previous.get(field, 0), content.get("usage", {}).get(field) or 0)
-                                             for field in USAGE_FIELDS}
-                    texts = [block["text"] for block in content["content"] if block.get("type") == "text"]
-                    if texts:
-                        record["answer"] = "\n".join(texts)
-                    observed = sum(total(usage, USAGE_FIELDS) for usage in parent.values())
+                    previous = streamed.get(content["id"], {})
+                    streamed[content["id"]] = {field: max(previous.get(field, 0), content.get("usage", {}).get(field) or 0)
+                                               for field in USAGE_FIELDS}
+                    if message.get("parent_tool_use_id") is None:
+                        parent[content["id"]] = streamed[content["id"]]
+                        texts = [block["text"] for block in content["content"] if block.get("type") == "text"]
+                        if texts:
+                            record["answer"] = "\n".join(texts)
+                    # Sub-agent messages stream too, so the live ceiling covers them.
+                    observed = sum(total(usage, USAGE_FIELDS) for usage in streamed.values())
                     if token_ceiling is not None and observed > token_ceiling:
                         record["status"] = "budget_exceeded"
                         record["error"] = f"Token ceiling {token_ceiling} exceeded: {observed} tokens observed"
                         record["token_usage"] = usage_record(
                             {field: sum(usage[field] for usage in parent.values()) for field in USAGE_FIELDS})
+                        if observed > record["token_usage"]["totalTokens"]:
+                            record["agent_token_usage"] = {
+                                "subagents": {"totalTokens": observed - record["token_usage"]["totalTokens"]}}
                         break
                 elif kind == "result":
                     results.append(message)
             if record["status"] == "budget_exceeded":
                 return record
+            if not initialized:
+                raise ExecutionError("Claude Code sent no init event, so skill discovery was not checked")
             if not results:
                 raise ExecutionError("Claude Code exited without a result")
             # Background agents wake the parent again, so a session can emit several results.

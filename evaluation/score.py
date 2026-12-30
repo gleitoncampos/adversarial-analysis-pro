@@ -7,8 +7,9 @@ from pathlib import Path
 from statistics import mean
 
 KEY = ("case_id", "model", "arm", "repetition", "split")
-GROUP = ("split", "model", "selected_model", "host", "runtime", "arm", "skill_revision")
+GROUP = ("split", "model", "selected_model", "host", "runtime", "arm", "skill_revision", "token_ceiling", "effort")
 PAIR = ("batch_id", "split", "case_id", "case_definition_sha256", "model", "selected_model", "host", "runtime", "repetition")
+BUDGET = ("token_ceiling", "effort")
 DIMENSIONS = ("severity", "confidence", "traceability", "coverage")
 
 
@@ -43,13 +44,19 @@ def summarize(rows, reviews):
     ]
 
 
+def pair_key(row):
+    """Pairing fields, or None for legacy rows; arms pair only under the same budget."""
+    pair = tuple(row.get(field) for field in PAIR)
+    return None if None in pair else pair + tuple(row.get(field) for field in BUDGET)
+
+
 def paired_comparison(rows, reviews, *, comparator="comparison"):
-    """Compare reviewed pairs from the same batch, case and observed host."""
+    """Compare reviewed pairs from the same batch, case, observed host and budget."""
     by_run = review_index(rows, reviews)
     indexed = defaultdict(list)
     for row in rows:
-        pair = tuple(row.get(field) for field in PAIR)
-        if None not in pair:
+        pair = pair_key(row)
+        if pair is not None:
             indexed[pair, row["arm"]].append(row)
     groups = defaultdict(list)
     unmatched = defaultdict(int)
@@ -58,7 +65,7 @@ def paired_comparison(rows, reviews, *, comparator="comparison"):
         if row["arm"] in {"baseline", "comparison"}:
             continue
         group = tuple(row.get(field) for field in GROUP)
-        pair = tuple(row.get(field) for field in PAIR)
+        pair = pair_key(row)
         matches = indexed[pair, comparator]
         if len(matches) > 1:
             raise ValueError("Ambiguous comparator rows for a pairing key")
@@ -97,12 +104,19 @@ def summarize_group(rows, reviews):
             raise ValueError(f"Expected nonnegative review count: {field}")
         return count
     verdicts_by_case = defaultdict(list)
+    strata = {"family": defaultdict(Counter), "repetition": defaultdict(Counter)}
     for row, review in scored:
         for field in ("true_positives", "false_positives", "false_negatives"):
             totals[field] += counts(review, field)
         if type(review["verdict_correct"]) is not bool:
             raise ValueError("verdict_correct must be a boolean")
         totals["correct_verdict"] += int(review["verdict_correct"])
+        for field, stratum in strata.items():
+            counter = stratum[row.get(field)]
+            counter["scored"] += 1
+            counter["correct_verdict"] += int(review["verdict_correct"])
+            for count in ("true_positives", "false_positives", "false_negatives"):
+                counter[count] += review[count]
         verdicts_by_case[row["case_id"]].append(review["observed_verdict"])
         for dimension in DIMENSIONS:
             passed, checked = review[dimension]
@@ -131,15 +145,29 @@ def summarize_group(rows, reviews):
         precision=ratio(true_positives, true_positives + totals["false_positives"]),
         recall=ratio(true_positives, true_positives + totals["false_negatives"]),
         false_positives=totals["false_positives"],
+        false_positives_per_scored=ratio(totals["false_positives"], len(scored)),
         scores={dimension: ratio(totals[dimension], totals[f"{dimension}_checks"]) for dimension in DIMENSIONS},
         verdict_consistency=ratio(sum(verdict_pairs), len(verdict_pairs)),
         successful_latency_mean=mean(row["elapsed_seconds"] for row in completed) if completed else None,
         token_rows=len(observed_tokens),
+        mean_observed_tokens=mean(tokens for tokens, _ in observed_tokens) if observed_tokens else None,
         valid_findings_per_1000_tokens=ratio(1000 * sum(hits for _, hits in observed_tokens),
                                              sum(tokens for tokens, _ in observed_tokens)),
         measured_cost=[dict(provider=provider, unit=unit, rows=len(values), total=sum(values))
                        for (provider, unit), values in sorted(observed_costs.items())],
+        **{f"by_{field}": [stratum_summary(field, value, counter)
+                           for value, counter in sorted(stratum.items(), key=lambda item: (item[0] is None, item[0] or 0))]
+           for field, stratum in strata.items()},
     )
+
+
+def stratum_summary(field, value, counter):
+    """Counts behind each rate, so small strata stay visible as uncertainty."""
+    true_positives = counter["true_positives"]
+    return {field: value, "scored": counter["scored"], "correct_verdicts": counter["correct_verdict"],
+            "true_positives": true_positives, "false_positives": counter["false_positives"],
+            "false_negatives": counter["false_negatives"],
+            "recall": ratio(true_positives, true_positives + counter["false_negatives"])}
 
 
 def read_jsonl(path):

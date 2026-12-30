@@ -59,6 +59,17 @@ class AdjudicationTests(unittest.TestCase):
         self.assertEqual(by_arm["heavy"]["unmatched"], 1)
         self.assertEqual(by_arm["light"]["unmatched"], 1)
 
+    def test_pairs_only_arms_run_under_the_same_budget(self):
+        rows = [dict(CONTEXT, arm="comparison", run_id="c", token_ceiling=1000, effort="medium"),
+                dict(CONTEXT, arm="default", run_id="d", token_ceiling=1000, effort="medium"),
+                dict(CONTEXT, arm="heavy", run_id="h", token_ceiling=5000, effort="medium"),
+                dict(CONTEXT, arm="light", run_id="l", token_ceiling=1000, effort="high")]
+        results = paired_comparison(rows, [review(row["run_id"]) for row in rows])
+        by_arm = {result["arm"]: result for result in results}
+        self.assertEqual((by_arm["default"]["matched"], by_arm["default"]["token_ceiling"]), (1, 1000))
+        self.assertEqual((by_arm["heavy"]["matched"], by_arm["heavy"]["unmatched"]), (0, 1))
+        self.assertEqual((by_arm["light"]["matched"], by_arm["light"]["unmatched"]), (0, 1))
+
     def test_rejects_a_comparator_shared_by_duplicate_candidates(self):
         rows = [dict(CONTEXT, arm="comparison", run_id="c"),
                 dict(CONTEXT, arm="default", run_id="d1"),
